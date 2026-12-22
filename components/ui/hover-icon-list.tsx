@@ -12,8 +12,6 @@ import {
 
 export interface HoverIconItem {
   label: string;
-  /** Small text at the end of the row. */
-  note: string;
   /** Illustration that fills the card. */
   art: ReactNode;
   /** Shown instead of the illustration when set. */
@@ -94,7 +92,7 @@ export function HoverIconList({ items }: { items: HoverIconItem[] }) {
           <li
             key={i}
             onPointerEnter={(e) => enter(e, i)}
-            className={`flex cursor-default items-center gap-4 border-b py-5 transition-opacity duration-300 md:py-7 ${
+            className={`flex cursor-default items-center gap-4 border-b py-3 transition-opacity duration-300 md:py-4 ${
               hovered && !active ? "opacity-30" : ""
             }`}
           >
@@ -106,14 +104,11 @@ export function HoverIconList({ items }: { items: HoverIconItem[] }) {
               <Glyph item={item} />
             </span>
             <span
-              className={`min-w-0 flex-1 text-2xl font-extrabold leading-snug transition-transform duration-300 sm:text-4xl md:text-6xl md:leading-snug ${
+              className={`min-w-0 flex-1 text-2xl font-extrabold leading-snug transition-transform duration-300 sm:text-4xl md:text-5xl md:leading-snug ${
                 active ? "ltr:translate-x-3 rtl:-translate-x-3" : ""
               }`}
             >
               {item.label}
-            </span>
-            <span dir="ltr" className="shrink-0 text-base font-semibold text-muted-foreground md:text-xl">
-              {item.note}
             </span>
           </li>
         );

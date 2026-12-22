@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Menu, Settings, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
@@ -140,14 +140,6 @@ export function Navbar({ content }: { content: SiteContent }) {
         <div className="flex items-center gap-1.5">
           <LanguageToggle />
           <ThemeToggle />
-          <Link
-            href="/admin"
-            aria-label={lang === "ar" ? "لوحة التحكم" : "Dashboard"}
-            title={lang === "ar" ? "لوحة التحكم" : "Dashboard"}
-            className={`hidden md:inline-flex ${iconButton}`}
-          >
-            <Settings className="h-4 w-4" />
-          </Link>
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}

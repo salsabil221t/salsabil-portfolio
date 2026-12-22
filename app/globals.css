@@ -386,3 +386,112 @@ html[lang="ar"] body {
     transform: scaleY(0.1);
   }
 }
+
+/* ---------- crew sitting on the contact buttons ---------- */
+
+.sitter {
+  transition: transform 0.45s cubic-bezier(0.34, 1.7, 0.6, 1);
+}
+.sitter[data-raised] {
+  transform: translateY(-20px);
+}
+.sitter[data-mood="sad"] .sitter-body {
+  transform: translateY(3px) scaleY(0.95);
+  transform-origin: 30px 51px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sitter-sign {
+    transform-origin: 30px 0;
+    animation: sitter-sign 0.4s cubic-bezier(0.34, 1.7, 0.6, 1) both;
+  }
+  .sitter[data-raised] .sitter-body {
+    animation: none;
+  }
+  .sitter[data-mood="calm"] .sitter-body {
+    transform-origin: 30px 51px;
+    animation: sitter-breathe 2.6s ease-in-out infinite;
+  }
+  .sitter[data-mood="happy"] .sitter-body {
+    animation: sitter-bounce 0.44s ease-in-out infinite;
+  }
+  .sitter-legs path {
+    transform-origin: 30px 49px;
+    animation: sitter-kick 1.2s ease-in-out infinite;
+  }
+  .sitter[data-mood="sad"] .sitter-legs path {
+    animation: none;
+  }
+  .sitter-clap-start {
+    transform-origin: 11px 32px;
+    animation: sitter-clap-start 0.44s ease-in-out infinite;
+  }
+  .sitter-clap-end {
+    transform-origin: 49px 32px;
+    animation: sitter-clap-end 0.44s ease-in-out infinite;
+  }
+  .sitter-tear {
+    animation: sitter-tear 1.8s ease-in infinite;
+  }
+  .sitter-eyes {
+    transform-origin: 30px 29px;
+    animation: client-blink 3.8s linear infinite;
+  }
+  .skill-clap {
+    transform-origin: 34px 80px;
+    animation: skill-clap 1.5s ease-in-out infinite;
+  }
+}
+@keyframes sitter-sign {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes sitter-breathe {
+  50% {
+    transform: scaleY(1.04);
+  }
+}
+@keyframes sitter-bounce {
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+@keyframes sitter-kick {
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes sitter-clap-start {
+  50% {
+    transform: rotate(-32deg);
+  }
+}
+@keyframes sitter-clap-end {
+  50% {
+    transform: rotate(32deg);
+  }
+}
+@keyframes sitter-tear {
+  0% {
+    transform: translateY(-2px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+@keyframes skill-clap {
+  0%,
+  45%,
+  100% {
+    transform: rotate(-11deg);
+  }
+  60%,
+  70% {
+    transform: rotate(3deg);
+  }
+}

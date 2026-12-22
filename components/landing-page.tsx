@@ -1,7 +1,6 @@
 "use client";
 
-import { Mail } from "lucide-react";
-import { Button } from "@/components/ui/neon-button";
+import { ContactButtons } from "@/components/ui/contact-buttons";
 import { Navbar } from "@/components/navbar";
 import { Reveal } from "@/components/reveal";
 import { HeroScene } from "@/components/scenes/hero-scene";
@@ -17,7 +16,7 @@ import { useLanguage } from "@/lib/i18n";
 import type { SiteContent } from "@/lib/content";
 
 export function LandingPage({ content }: { content: SiteContent }) {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -50,31 +49,7 @@ export function LandingPage({ content }: { content: SiteContent }) {
             </p>
           </Reveal>
           <Reveal delay={0.15}>
-            <a href={`mailto:${content.contact.email}`}>
-              <Button
-                variant="solid"
-                size="lg"
-                className="inline-flex items-center gap-2 font-semibold"
-              >
-                <Mail className="h-4 w-4" />
-                {content.contact.email}
-              </Button>
-            </a>
-          </Reveal>
-          <Reveal delay={0.25}>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              {content.contact.socials.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.url || "#"}
-                  target={social.url && social.url !== "#" ? "_blank" : undefined}
-                  rel="noreferrer"
-                  className="rounded-full border border-white/25 px-5 py-2 text-sm font-medium text-white/85 transition-all hover:scale-105 hover:border-sky hover:text-sky"
-                >
-                  {social.label}
-                </a>
-              ))}
-            </div>
+            <ContactButtons email={content.contact.email} socials={content.contact.socials} />
           </Reveal>
         </div>
       </section>
@@ -84,10 +59,6 @@ export function LandingPage({ content }: { content: SiteContent }) {
       {/* Footer */}
       <footer className="bg-navy py-6 text-center text-sm text-white/60 dark:bg-[#070a1c]">
         {t(content.footer.text)} · {new Date().getFullYear()}
-        <span className="mx-2 text-white/25">|</span>
-        <a href="/admin" className="hover:text-sky">
-          {lang === "ar" ? "لوحة التحكم" : "Dashboard"}
-        </a>
       </footer>
     </div>
   );

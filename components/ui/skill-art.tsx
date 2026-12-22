@@ -138,6 +138,56 @@ function PaletteArt() {
   );
 }
 
+/** A phone in love with its own feed. */
+function PhoneArt() {
+  return (
+    <>
+      <g className="skill-sway">
+        <rect x={52} y={18} width={96} height={164} rx={20} fill={INK} {...OUTLINE} />
+        <rect x={62} y={32} width={76} height={132} rx={10} fill={CREAM} />
+        <circle cx={75} cy={46} r={7} fill={PINK} />
+        <path d="M88 46h34" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+        <rect x={68} y={60} width={64} height={66} rx={10} fill={YELLOW} {...OUTLINE} />
+        <Face x={100} y={92} size={1.05} />
+        <path d="M70 142h30M70 153h18" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+      </g>
+      {[
+        [150, 128, PINK, 1.15, 0],
+        [166, 78, GREEN, 0.8, 0.5],
+        [36, 92, PINK, 0.85, 0.25],
+      ].map(([x, y, color, size, delay], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${size})`}>
+          <path
+            className="skill-hop"
+            style={{ animationDelay: `${-Number(delay)}s` }}
+            d="M0 16C-26-2-18-20-8-20-3-20 0-15 0-12 0-15 3-20 8-20 18-20 26-2 0 16Z"
+            fill={String(color)}
+            {...OUTLINE}
+          />
+        </g>
+      ))}
+    </>
+  );
+}
+
+/** A clapperboard calling the shots. */
+function ReelArt() {
+  return (
+    <>
+      <g className="skill-clap">
+        <path d="M30 66L160 34l6 24L36 90Z" fill={CREAM} {...OUTLINE} />
+        <path d="M52 61l16 21M84 53l16 21M116 45l16 21" stroke={INK} strokeWidth={12} />
+      </g>
+      <rect x={32} y={80} width={136} height={92} rx={14} fill={INK} {...OUTLINE} />
+      <rect x={42} y={90} width={116} height={72} rx={8} fill={PINK} />
+      <Face x={88} y={124} size={1.2} />
+      <g className="skill-blob">
+        <path d="M128 112l20 13-20 13Z" fill={YELLOW} {...OUTLINE} />
+      </g>
+    </>
+  );
+}
+
 const PETALS = Array.from({ length: 24 }, (_, i) => {
   const angle = (i / 24) * Math.PI * 2;
   const reach = i % 2 ? 66 : 82;
@@ -149,6 +199,8 @@ const SCENES: Record<string, () => React.JSX.Element> = {
   route: RouteArt,
   code: CodeArt,
   palette: PaletteArt,
+  phone: PhoneArt,
+  video: ReelArt,
 };
 
 /** A small moving illustration for a skill. Icons without a drawing of their

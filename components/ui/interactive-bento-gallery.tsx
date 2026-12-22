@@ -6,7 +6,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { ExternalLink, X } from "lucide-react";
+import { ExternalLink, Plus, X } from "lucide-react";
 import { useEnterProgress } from "@/lib/use-scene-progress";
 
 // MediaItemType defines the structure of a media item
@@ -165,6 +165,8 @@ const MediaItem = ({
 };
 
 const DOCK_SIZE = 7;
+/** Fills whole rows at two, three and four columns. */
+const FIRST_COUNT = 12;
 
 // GalleryModal component displays the selected media item in a modal
 interface GalleryModalProps {
@@ -473,6 +475,10 @@ interface InteractiveBentoGalleryProps {
   title: string;
   description: string;
   linkLabel?: string;
+  /** Buttons that narrow the grid down to one tag. */
+  filters: { tag: string; label: string }[];
+  allLabel: string;
+  moreLabel: string;
 }
 
 const InteractiveBentoGallery: React.FC<InteractiveBentoGalleryProps> = ({
@@ -480,8 +486,15 @@ const InteractiveBentoGallery: React.FC<InteractiveBentoGalleryProps> = ({
   title,
   description,
   linkLabel,
+  filters,
+  allLabel,
+  moreLabel,
 }) => {
   const [selectedItem, setSelectedItem] = useState<MediaItemType | null>(null);
+  const [tag, setTag] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const matching = tag ? mediaItems.filter((item) => item.tags?.includes(tag)) : mediaItems;
+  const visible = showAll ? matching : matching.slice(0, FIRST_COUNT);
 
   // Tile heights are worked out from the width of one column.
   const gridRef = useRef<HTMLDivElement>(null);
@@ -500,7 +513,7 @@ const InteractiveBentoGallery: React.FC<InteractiveBentoGalleryProps> = ({
   return (
     <div className="container mx-auto px-4 py-4 md:py-8 max-w-5xl">
       <div className="mb-5 md:mb-8 text-center">
-        <motion.h1
+        <motion.h2
           className="text-2xl sm:text-3xl md:text-4xl font-bold bg-clip-text text-transparent
                    bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900
                    dark:from-white dark:via-gray-200 dark:to-white"
@@ -509,7 +522,7 @@ const InteractiveBentoGallery: React.FC<InteractiveBentoGalleryProps> = ({
           transition={{ duration: 0.5 }}
         >
           {title}
-        </motion.h1>
+        </motion.h2>
         <motion.p
           className="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-400"
           initial={{ opacity: 0, y: 20 }}
@@ -519,6 +532,31 @@ const InteractiveBentoGallery: React.FC<InteractiveBentoGalleryProps> = ({
           {description}
         </motion.p>
       </div>
+      {filters.length > 1 ? (
+        <div role="group" aria-label={title} className="mb-6 flex flex-wrap justify-center gap-2 md:mb-8">
+          {[{ tag: null, label: allLabel }, ...filters].map((filter) => {
+            const on = filter.tag === tag;
+            return (
+              <button
+                key={filter.label}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  setTag(filter.tag);
+                  setShowAll(false);
+                }}
+                className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-bold transition-colors md:text-base ${
+                  on
+                    ? "border-transparent! bg-[#ffea88] text-[#1b1730]"
+                    : "border-foreground/20! text-foreground hover:bg-foreground/10"
+                }`}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
       <AnimatePresence>
         {selectedItem ? (
           <GalleryModal
@@ -526,7 +564,7 @@ const InteractiveBentoGallery: React.FC<InteractiveBentoGalleryProps> = ({
             isOpen={true}
             onClose={() => setSelectedItem(null)}
             setSelectedItem={setSelectedItem}
-            mediaItems={mediaItems}
+            mediaItems={matching}
             linkLabel={linkLabel}
           />
         ) : null}
@@ -536,7 +574,7 @@ const InteractiveBentoGallery: React.FC<InteractiveBentoGalleryProps> = ({
         className="grid grid-flow-dense auto-rows-[1px] grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
         style={{ columnGap: TILE_GAP }}
       >
-        {mediaItems.map((item, index) => (
+        {visible.map((item, index) => (
           <BentoTile
             key={item.id}
             item={item}
@@ -546,6 +584,18 @@ const InteractiveBentoGallery: React.FC<InteractiveBentoGalleryProps> = ({
           />
         ))}
       </div>
+      {visible.length < matching.length ? (
+        <div className="mt-6 text-center">
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-foreground px-7 py-3 text-base font-extrabold text-background transition-transform hover:scale-105 motion-reduce:transition-none"
+          >
+            <Plus className="h-4 w-4" />
+            {moreLabel} ({matching.length})
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 };

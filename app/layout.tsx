@@ -23,8 +23,18 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://salsabil-portfolio-sable.vercel.app"),
   title: "سلسبيل · Salsabil",
   description: "أعمال سلسبيل في تصميم الواجهات والهوية البصرية والحملات الإعلانية · Interface, brand and campaign design by Salsabil",
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "سلسبيل · Salsabil",
+    title: "سلسبيل · تصميم واجهات وهويات وحملات",
+    description: "أعمال سلسبيل في السوشيال ميديا والواجهات والهوية البصرية والموشن",
+    locale: "ar_EG",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

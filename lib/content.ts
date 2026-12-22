@@ -4,7 +4,6 @@ export type Localized = { ar: string; en: string };
 
 export interface SkillItem {
   name: Localized;
-  level: number; // 0-100
   /** Key of SKILL_ICONS; missing on content saved before shapes existed. */
   icon?: string;
   /** Uploaded shape, used instead of the icon. */
@@ -253,10 +252,12 @@ export const defaultContent: SiteContent = {
   skills: {
     heading: { ar: "مهاراتي", en: "My skills" },
     items: [
-      { name: { ar: "تصميم واجهات", en: "UI Design" }, level: 90, icon: "layout" },
-      { name: { ar: "تجربة المستخدم", en: "UX" }, level: 85, icon: "route" },
-      { name: { ar: "تطوير الويب", en: "Web Development" }, level: 80, icon: "code" },
-      { name: { ar: "الهوية البصرية", en: "Branding" }, level: 75, icon: "palette" },
+      { name: { ar: "تصميم سوشيال ميديا", en: "Social media design" }, icon: "phone" },
+      { name: { ar: "موشن وريلز", en: "Motion & reels" }, icon: "video" },
+      { name: { ar: "تصميم واجهات", en: "UI design" }, icon: "layout" },
+      { name: { ar: "الهوية البصرية", en: "Branding" }, icon: "palette" },
+      { name: { ar: "تجربة المستخدم", en: "UX" }, icon: "route" },
+      { name: { ar: "تطوير الويب", en: "Web development" }, icon: "code" },
     ],
   },
   compare: {

@@ -29,7 +29,6 @@ export function SkillsScene({ content }: { content: SiteContent }) {
             const key = skillIconKey(skill, i);
             return {
               label: t(skill.name),
-              note: `${skill.level}%`,
               art: <SkillArt name={key} icon={SKILL_ICONS[key].icon} />,
               image: skill.image,
             };

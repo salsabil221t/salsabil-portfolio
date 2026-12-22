@@ -698,24 +698,6 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
                       }
                     />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={skill.level}
-                      onChange={(e) =>
-                        update(
-                          (d) =>
-                            (d.skills.items[i].level = Number(e.target.value))
-                        )
-                      }
-                      className="w-32 accent-[var(--accent)]"
-                    />
-                    <span className="w-10 text-sm font-semibold">
-                      {skill.level}%
-                    </span>
-                  </div>
                   <RemoveButton
                     onClick={() => update((d) => d.skills.items.splice(i, 1))}
                   />
@@ -771,7 +753,6 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
                   update((d) =>
                     d.skills.items.push({
                       name: { ar: "", en: "" },
-                      level: 70,
                     })
                   )
                 }
