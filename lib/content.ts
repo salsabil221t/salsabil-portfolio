@@ -5,9 +5,13 @@ export type Localized = { ar: string; en: string };
 export interface SkillItem {
   name: Localized;
   level: number; // 0-100
+  /** Key of SKILL_ICONS; missing on content saved before shapes existed. */
+  icon?: string;
+  /** Uploaded shape, used instead of the icon. */
+  image?: string;
 }
 
-export type ProjectSize = "small" | "tall" | "wide" | "large";
+export type ProjectSize = "small" | "post" | "story" | "tall" | "wide" | "large";
 
 export interface ProjectItem {
   title: Localized;
@@ -17,24 +21,107 @@ export interface ProjectItem {
   /** Image URL, or a .mp4/.webm URL for video tiles. */
   image: string;
   size: ProjectSize;
+  /** Width ÷ height of the file. Only avoids a jump before it loads; the
+      loaded file's own size always wins. */
+  ratio?: number;
 }
 
-/** Bento-grid span classes per tile size (4 columns on md, 60px rows).
-    Base (mobile, 1 column) still needs row spans or tiles collapse to 60px. */
-export const PROJECT_SPANS: Record<ProjectSize, string> = {
-  small: "col-span-1 row-span-2 sm:col-span-1 sm:row-span-2 md:col-span-1 md:row-span-2",
-  tall: "col-span-1 row-span-3 sm:col-span-1 sm:row-span-2 md:col-span-1 md:row-span-3",
-  wide: "col-span-2 row-span-2 sm:col-span-2 sm:row-span-2 md:col-span-2 md:row-span-2",
-  large: "col-span-2 row-span-3 sm:col-span-2 sm:row-span-2 md:col-span-2 md:row-span-3",
+/** Columns each size takes, and its shape until the file itself has loaded
+    (tiles then follow the file, so nothing is cropped). */
+export const PROJECT_SIZES: Record<
+  ProjectSize,
+  { columns: 1 | 2; ratio: number }
+> = {
+  small: { columns: 1, ratio: 1 },
+  post: { columns: 1, ratio: 4 / 5 },
+  story: { columns: 1, ratio: 9 / 16 },
+  tall: { columns: 1, ratio: 2 / 3 },
+  wide: { columns: 2, ratio: 16 / 9 },
+  large: { columns: 2, ratio: 4 / 3 },
 };
 
 export function isVideoUrl(url: string): boolean {
   return /\.(mp4|webm|mov)(\?|#|$)/i.test(url);
 }
 
+export interface SiteShowcaseItem {
+  title: Localized;
+  /** Full-page screenshot; it scrolls inside a browser window. */
+  image: string;
+  /** Live address, optional. */
+  link: string;
+}
+
+export interface ReelItem {
+  title: Localized;
+  /** Direct .mp4/.webm file, or an Instagram, YouTube or Google Drive link. */
+  video: string;
+  /** Cover shown until the reel plays. */
+  poster: string;
+}
+
+/** Player address for reels hosted elsewhere; null for a direct video file. */
+export function reelEmbedUrl(video: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(video);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^(www|m)\./, "");
+  const path = url.pathname;
+  if (host === "instagram.com") {
+    const id = path.match(/\/(?:reels?|p|tv)\/([\w-]+)/)?.[1];
+    return id ? `https://www.instagram.com/reel/${id}/embed/` : null;
+  }
+  if (host === "youtube.com" || host === "youtu.be") {
+    const id =
+      host === "youtu.be"
+        ? path.match(/^\/([\w-]+)/)?.[1]
+        : (path.match(/\/(?:shorts|embed)\/([\w-]+)/)?.[1] ??
+          url.searchParams.get("v")?.match(/^[\w-]+$/)?.[0]);
+    return id
+      ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1`
+      : null;
+  }
+  if (host === "drive.google.com") {
+    const id = path.match(/\/file\/d\/([\w-]+)/)?.[1];
+    return id ? `https://drive.google.com/file/d/${id}/preview` : null;
+  }
+  return null;
+}
+
 export interface SocialLink {
   label: string;
   url: string;
+}
+
+export interface SiteImage {
+  url: string;
+  alt: Localized;
+}
+
+export interface HeroGallery {
+  images: SiteImage[];
+  /** Drift speed in px/s. */
+  speed: number;
+  /** Size of the squares images break into, in px. */
+  cellSize: number;
+  /** How far loose squares fly, in px. */
+  scatter: number;
+}
+
+/** Sentence section after the hero: images fall out of the pointer. */
+export interface TrailSection {
+  /** Wrap words in *asterisks* to frame them. */
+  sentence: Localized;
+  images: SiteImage[];
+  /** Image width in px. */
+  size: number;
+  /** Pointer travel between two images, in px. */
+  spacing: number;
+  /** Fall acceleration in px/s². */
+  gravity: number;
 }
 
 export interface SiteContent {
@@ -43,26 +130,38 @@ export interface SiteContent {
     greeting: Localized;
     name: Localized;
     tagline: Localized;
-    /** Scrolling cube text. Wrap words in *asterisks* to highlight them. */
-    poem: Localized;
     ctaPrimary: Localized;
     ctaSecondary: Localized;
-    girlImageUrl: string;
-    backgroundImageUrl: string;
+    gallery: HeroGallery;
   };
-  about: {
-    heading: Localized;
-    body: Localized;
-    highlights: Localized[];
-  };
+  trail: TrailSection;
   skills: {
     heading: Localized;
     items: SkillItem[];
+  };
+  /** Before/after tablet, shown ahead of the projects. */
+  compare: {
+    heading: Localized;
+    subheading: Localized;
+    before: Localized;
+    after: Localized;
   };
   projects: {
     heading: Localized;
     subheading: Localized;
     items: ProjectItem[];
+  };
+  /** Website designs; the section is hidden while there are none. */
+  sites: {
+    heading: Localized;
+    subheading: Localized;
+    items: SiteShowcaseItem[];
+  };
+  /** Vertical videos; the section is hidden while there are none. */
+  reels: {
+    heading: Localized;
+    subheading: Localized;
+    items: ReelItem[];
   };
   contact: {
     heading: Localized;
@@ -70,21 +169,15 @@ export interface SiteContent {
     email: string;
     socials: SocialLink[];
   };
+  /** Small game that closes the page. */
+  game: {
+    enabled: boolean;
+    heading: Localized;
+    subheading: Localized;
+  };
   footer: {
     text: Localized;
   };
-}
-
-/** Escape HTML, then turn *word* into a highlighted <span>. */
-export function poemToHTML(poem: string): string {
-  const escaped = poem
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-  const withSpans = escaped.replace(/\*([^*]+)\*/g, "<span>$1</span>");
-  // Two identical halves + translateX(-50%) = a seamless marquee loop.
-  const half = `${withSpans}  •  `;
-  return `<p>${half}${half}</p>`;
 }
 
 export const defaultContent: SiteContent = {
@@ -96,35 +189,78 @@ export const defaultContent: SiteContent = {
       ar: "أحوّل الأفكار إلى تجارب رقمية جميلة",
       en: "I turn ideas into beautiful digital experiences",
     },
-    poem: {
-      ar: "أؤمن أن *الإبداع* يبدأ من فكرة صغيرة، ومع *الشغف* والإصرار تتحول إلى شيء يلمسه الناس. أحب *التصميم* والتفاصيل الدقيقة، وأسعى دائمًا إلى *التعلم* والتجربة. كل مشروع رحلة جديدة نحو *التميز*.",
-      en: "I believe *creativity* starts with a small idea, and with *passion* and persistence it becomes something people can feel. I love *design* and fine details, and I always chase *learning* and experimenting. Every project is a new journey toward *excellence*.",
-    },
     ctaPrimary: { ar: "شاهدي أعمالي", en: "View my work" },
     ctaSecondary: { ar: "تواصلي معي", en: "Get in touch" },
-    girlImageUrl: "/girl-hero.png",
-    backgroundImageUrl: "",
-  },
-  about: {
-    heading: { ar: "عني", en: "About me" },
-    body: {
-      ar: "أنا سلسبيل، شغوفة بالتصميم والتقنية. أعمل على بناء تجارب رقمية تجمع بين الجمال والوظيفة، وأحب أن يكون لكل تفصيلة قصة ومعنى.",
-      en: "I'm Salsabil, passionate about design and technology. I build digital experiences that balance beauty and function, and I love when every detail tells a story.",
+    gallery: {
+      images: [
+        {
+          url: "/work/hero-twinkle.webp",
+          alt: { ar: "إعلان عطر توينكل", en: "Twinkle perfume ad" },
+        },
+        {
+          url: "/work/hero-season.webp",
+          alt: { ar: "كاروسيل مبيعات الموسم لوكالة إتقان", en: "Season sales carousel for Etqan agency" },
+        },
+        {
+          url: "/work/hero-chess.webp",
+          alt: { ar: "إعلان لينكدإن ريكروتر", en: "LinkedIn Recruiter ad" },
+        },
+        {
+          url: "/work/hero-typewriter.webp",
+          alt: { ar: "كاروسيل قانوني", en: "Legal content carousel" },
+        },
+        {
+          url: "/work/hero-adobe.webp",
+          alt: { ar: "إعلان أدوبي لعروض نوفمبر الأبيض", en: "Adobe ad for White November" },
+        },
+        {
+          url: "/work/hero-etqan.webp",
+          alt: { ar: "كاروسيل تعريفي لوكالة إتقان", en: "Intro carousel for Etqan agency" },
+        },
+      ],
+      speed: 40,
+      cellSize: 12,
+      scatter: 140,
     },
-    highlights: [
-      { ar: "تفكير إبداعي وحلول غير تقليدية", en: "Creative thinking and unconventional solutions" },
-      { ar: "اهتمام بالتفاصيل الدقيقة", en: "Obsessed with the fine details" },
-      { ar: "تعلم مستمر ومتابعة لكل جديد", en: "Always learning, always up to date" },
-    ],
+  },
+  trail: {
+    sentence: {
+      ar: "وراء كل *فكرة* حكاية، حرّكي الماوس واكتشفيها",
+      en: "Every *idea* has a story, move your cursor to find it",
+    },
+    images: [
+      "clock",
+      "maze",
+      "gemini",
+      "rosa",
+      "hackathon",
+      "glass",
+      "burberry",
+    ].map((name) => ({
+      url: `/work/trail-${name}.webp`,
+      alt: { ar: "", en: "" },
+    })),
+    size: 150,
+    spacing: 90,
+    gravity: 2600,
   },
   skills: {
     heading: { ar: "مهاراتي", en: "My skills" },
     items: [
-      { name: { ar: "تصميم واجهات", en: "UI Design" }, level: 90 },
-      { name: { ar: "تجربة المستخدم", en: "UX" }, level: 85 },
-      { name: { ar: "تطوير الويب", en: "Web Development" }, level: 80 },
-      { name: { ar: "الهوية البصرية", en: "Branding" }, level: 75 },
+      { name: { ar: "تصميم واجهات", en: "UI Design" }, level: 90, icon: "layout" },
+      { name: { ar: "تجربة المستخدم", en: "UX" }, level: 85, icon: "route" },
+      { name: { ar: "تطوير الويب", en: "Web Development" }, level: 80, icon: "code" },
+      { name: { ar: "الهوية البصرية", en: "Branding" }, level: 75, icon: "palette" },
     ],
+  },
+  compare: {
+    heading: { ar: "قبل وبعد", en: "Before & after" },
+    subheading: {
+      ar: "اسحبي الوجه وشاهدي كيف تتحول صفحة العميل",
+      en: "Drag the face and watch a client's page come to life",
+    },
+    before: { ar: "قبل", en: "Before" },
+    after: { ar: "بعد", en: "After" },
   },
   projects: {
     heading: { ar: "أعمالي", en: "My work" },
@@ -134,70 +270,422 @@ export const defaultContent: SiteContent = {
     },
     items: [
       {
-        title: { ar: "مشروع أول", en: "First project" },
+        title: { ar: "إتقان — تعرف تلعب شطرنج؟", en: "Etqan — Can you play chess?" },
         description: {
-          ar: "وصف مختصر للمشروع — يمكنك تعديله من لوحة التحكم.",
-          en: "A short project description — editable from the dashboard.",
+          ar: "قطعة شطرنج خضرا من منظور عدسة، عن استراتيجية البراندات.",
+          en: "A green chess piece through a lens, about brand strategy.",
         },
-        tags: ["UI", "Web"],
+        tags: ["Social Media", "Etqan"],
         link: "#",
-        image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&q=80",
-        size: "wide",
+        image: "/work/etqan-chess.webp",
+        size: "post",
+        ratio: 1080 / 1440,
       },
       {
-        title: { ar: "مشروع ثاني", en: "Second project" },
+        title: { ar: "إتقان في الثمانينات", en: "Etqan in the eighties" },
         description: {
-          ar: "وصف مختصر للمشروع — يمكنك تعديله من لوحة التحكم.",
-          en: "A short project description — editable from the dashboard.",
+          ar: "مشهد ريترو يتخيل الوكالة زمان.",
+          en: "A retro scene imagining the agency decades ago.",
         },
-        tags: ["Branding"],
+        tags: ["Social Media", "Etqan"],
         link: "#",
-        image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=700&q=80",
-        size: "tall",
+        image: "/work/etqan-eighties.webp",
+        size: "post",
+        ratio: 1080 / 1440,
       },
       {
-        title: { ar: "مشروع ثالث", en: "Third project" },
+        title: { ar: "إتقان — وش يخلي فكرة تعلق؟", en: "Etqan — What makes an idea stick?" },
         description: {
-          ar: "وصف مختصر للمشروع — يمكنك تعديله من لوحة التحكم.",
-          en: "A short project description — editable from the dashboard.",
+          ar: "عنوان ثلاثي الأبعاد عالق في خيوط عنكبوت.",
+          en: "3D lettering caught in a spider web.",
         },
-        tags: ["UX", "Mobile"],
+        tags: ["Social Media", "Etqan"],
         link: "#",
-        image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=700&q=80",
-        size: "small",
+        image: "/work/etqan-web.webp",
+        size: "post",
+        ratio: 1080 / 1440,
       },
       {
-        title: { ar: "مشروع رابع", en: "Fourth project" },
+        title: { ar: "إتقان — قالوا لا", en: "Etqan — They said no" },
         description: {
-          ar: "وصف مختصر للمشروع — يمكنك تعديله من لوحة التحكم.",
-          en: "A short project description — editable from the dashboard.",
+          ar: "أفكار لسه ما اتكشفتش، متغطية بقماش أخضر.",
+          en: "Ideas not yet revealed, under a green cloth.",
         },
-        tags: ["Web"],
+        tags: ["Social Media", "Etqan"],
         link: "#",
-        image: "https://images.unsplash.com/photo-1516116216624-53e697fedbea?w=700&q=80",
-        size: "small",
+        image: "/work/etqan-cover.webp",
+        size: "post",
+        ratio: 1080 / 1440,
       },
       {
-        title: { ar: "مشروع خامس", en: "Fifth project" },
+        title: { ar: "نورق — متجرك أول لقاء", en: "Nawraq — Your store is the first meeting" },
         description: {
-          ar: "وصف مختصر للمشروع — يمكنك تعديله من لوحة التحكم.",
-          en: "A short project description — editable from the dashboard.",
+          ar: "متجر إلكتروني كأنه واجهة محل وقت الغروب.",
+          en: "An online store shown as a shopfront at dusk.",
         },
-        tags: ["UI", "Design"],
+        tags: ["Social Media", "Nawraq"],
         link: "#",
-        image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&q=80",
+        image: "/work/nawraq-store.webp",
+        size: "post",
+        ratio: 1080 / 1440,
+      },
+      {
+        title: { ar: "نورق — لذة القهوة", en: "Nawraq — The joy of coffee" },
+        description: {
+          ar: "كوب ومفكرة بدرجات الأزرق الغامق.",
+          en: "A mug and a planner in deep blue.",
+        },
+        tags: ["Social Media", "Nawraq"],
+        link: "#",
+        image: "/work/nawraq-coffee.webp",
+        size: "post",
+        ratio: 1080 / 1440,
+      },
+      {
+        title: { ar: "نورق — بعد 10 سنين", en: "Nawraq — Ten years from now" },
+        description: {
+          ar: "فكرة صغيرة تشوف مستقبلها في المراية.",
+          en: "A small idea seeing its future in a mirror.",
+        },
+        tags: ["Social Media", "Nawraq"],
+        link: "#",
+        image: "/work/nawraq-mirror.webp",
+        size: "post",
+        ratio: 1080 / 1440,
+      },
+      {
+        title: { ar: "نورق — بطاقة ملفتة", en: "Nawraq — A card that stands out" },
+        description: {
+          ar: "بطاقات أعمال بخامات مختلفة وإضاءة برتقالية.",
+          en: "Business cards in different finishes under orange light.",
+        },
+        tags: ["Social Media", "Nawraq"],
+        link: "#",
+        image: "/work/nawraq-card.webp",
+        size: "post",
+        ratio: 1080 / 1440,
+      },
+      {
+        title: { ar: "نورق — ضايعة", en: "Nawraq — Lost" },
+        description: {
+          ar: "ممر حلزوني أبيض مليان مهام، والحل مفكرة.",
+          en: "A white spiral of tasks, with a planner as the answer.",
+        },
+        tags: ["Social Media", "Nawraq"],
+        link: "#",
+        image: "/work/nawraq-spiral.webp",
+        size: "post",
+        ratio: 1080 / 1440,
+      },
+      {
+        title: { ar: "نورق — مشروعك للحين فكرة؟", en: "Nawraq — Is your project still an idea?" },
+        description: {
+          ar: "متجر صغير منوّر جوه صندوق زجاج.",
+          en: "A tiny glowing shop locked in a glass box.",
+        },
+        tags: ["Social Media", "Nawraq"],
+        link: "#",
+        image: "/work/nawraq-idea.webp",
+        size: "post",
+        ratio: 1080 / 1440,
+      },
+      {
+        title: { ar: "نورق — العودة للمدارس", en: "Nawraq — Back to school" },
+        description: {
+          ar: "إعلان مفكرة بأسلوب خبر عاجل في جريدة.",
+          en: "A planner ad styled as breaking news.",
+        },
+        tags: ["Social Media", "Nawraq"],
+        link: "#",
+        image: "/work/nawraq-school.webp",
+        size: "post",
+        ratio: 1080 / 1440,
+      },
+      {
+        title: { ar: "نورق — ما لقيت اللي يناسبني", en: "Nawraq — Nothing suits me" },
+        description: {
+          ar: "باب منوّر وسط أوراق ملاحظات متطايرة.",
+          en: "A glowing doorway among flying notes.",
+        },
+        tags: ["Social Media", "Nawraq"],
+        link: "#",
+        image: "/work/nawraq-notes.webp",
+        size: "post",
+        ratio: 1080 / 1440,
+      },
+      {
+        title: { ar: "نيار — لحظات لا تُنسى", en: "Naiar — Unforgettable moments" },
+        description: {
+          ar: "إعلان عطر على رصيف خشبي وقت الغروب.",
+          en: "Perfume ad on a wooden pier at sunset.",
+        },
+        tags: ["Social Media", "Perfume"],
+        link: "#",
+        image: "/work/naiar-sea.webp",
+        size: "post",
+        ratio: 1080 / 1440,
+      },
+      {
+        title: { ar: "نيار — أثر يدوم", en: "Naiar — A lasting trace" },
+        description: {
+          ar: "إعلان عطر بأجواء ليلية وإضاءة زرقاء.",
+          en: "Perfume ad with a night mood and blue light.",
+        },
+        tags: ["Social Media", "Perfume"],
+        link: "#",
+        image: "/work/naiar-night.webp",
+        size: "post",
+        ratio: 1080 / 1350,
+      },
+      {
+        title: { ar: "نيار — انتعاش الصيف", en: "Naiar — Summer freshness" },
+        description: {
+          ar: "إعلان عطر صيفي مع البرتقال والمية.",
+          en: "Summer perfume ad with orange and water.",
+        },
+        tags: ["Social Media", "Perfume"],
+        link: "#",
+        image: "/work/naiar-summer.webp",
+        size: "post",
+        ratio: 1080 / 1350,
+      },
+      {
+        title: { ar: "نيار — أنوثة ناعمة", en: "Naiar — Soft femininity" },
+        description: {
+          ar: "إعلان عطر نسائي مع زهرة أوركيد بيضاء.",
+          en: "Feminine perfume ad with a white orchid.",
+        },
+        tags: ["Social Media", "Perfume"],
+        link: "#",
+        image: "/work/naiar-orchid.webp",
+        size: "post",
+        ratio: 1080 / 1350,
+      },
+      {
+        title: { ar: "حملة اليوم الوطني 95", en: "Saudi National Day 95 campaign" },
+        description: {
+          ar: "حملة عروض اليوم الوطني السعودي لمنصة Linkin.sa.",
+          en: "Saudi National Day offers campaign for Linkin.sa.",
+        },
+        tags: ["Campaign"],
+        link: "#",
+        image: "/work/national-day.webp",
         size: "large",
+        ratio: 1200 / 642,
       },
       {
-        title: { ar: "مشروع سادس", en: "Sixth project" },
+        title: { ar: "ستوري رمضان لإتقان", en: "Ramadan story for Etqan" },
         description: {
-          ar: "وصف مختصر للمشروع — يمكنك تعديله من لوحة التحكم.",
-          en: "A short project description — editable from the dashboard.",
+          ar: "ستوري رمضاني بأجواء دافئة لوكالة إتقان.",
+          en: "A warm Ramadan story for Etqan agency.",
         },
-        tags: ["Mobile"],
+        tags: ["Story"],
         link: "#",
-        image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=700&q=80",
+        image: "/work/story-ramadan.webp",
+        size: "story",
+        ratio: 1080 / 1920,
+      },
+      {
+        title: { ar: "تطور صحائف الدعوى", en: "How lawsuit filings evolved" },
+        description: {
+          ar: "إنفوجراف قبل وبعد لصحائف الدعوى.",
+          en: "Before-and-after infographic on lawsuit filings.",
+        },
+        tags: ["Infographic"],
+        link: "#",
+        image: "/work/info-lawsuits.webp",
         size: "tall",
+        ratio: 1200 / 1695,
+      },
+      {
+        title: { ar: "عرض Rubify التقديمي", en: "Rubify presentation" },
+        description: {
+          ar: "عرض تقديمي بألوان جريئة وأشكال سائلة.",
+          en: "Presentation with bold colours and liquid shapes.",
+        },
+        tags: ["Presentation"],
+        link: "#",
+        image: "/work/rubify.webp",
+        size: "small",
+        ratio: 1024 / 791,
+      },
+      {
+        title: { ar: "نيار — لا تبحث عن الانتباه", en: "Naiar — Don't seek attention" },
+        description: {
+          ar: "إعلان عطر بأجواء رياضية في ملعب تنس.",
+          en: "Perfume ad with a sporty tennis-court mood.",
+        },
+        tags: ["Social Media", "Perfume"],
+        link: "#",
+        image: "/work/naiar-tennis.webp",
+        size: "post",
+        ratio: 1080 / 1429,
+      },
+      {
+        title: { ar: "نيار — فوحان يجذب الانتباه", en: "Naiar — A scent that turns heads" },
+        description: {
+          ar: "إعلان عطر وسط شجر البرتقال.",
+          en: "Perfume ad among orange trees.",
+        },
+        tags: ["Social Media", "Perfume"],
+        link: "#",
+        image: "/work/naiar-oranges.webp",
+        size: "post",
+        ratio: 1080 / 1429,
+      },
+      {
+        title: { ar: "نيار — لو ما انبهروا كلميني", en: "Naiar — If they're not impressed, call me" },
+        description: {
+          ar: "إعلان بفكرة جريئة يجمع مجموعة العطور.",
+          en: "A bold concept ad showing the perfume collection.",
+        },
+        tags: ["Social Media", "Perfume"],
+        link: "#",
+        image: "/work/naiar-mask.webp",
+        size: "post",
+        ratio: 1080 / 1429,
+      },
+      {
+        title: { ar: "Linkin.sa بالأرقام", en: "Linkin.sa in numbers" },
+        description: {
+          ar: "إنفوجراف بيعرض أرقام المنصة.",
+          en: "Infographic presenting the platform's numbers.",
+        },
+        tags: ["Infographic"],
+        link: "#",
+        image: "/work/info-linkin.webp",
+        size: "tall",
+        ratio: 1200 / 1810,
+      },
+      {
+        title: { ar: "قوالب هاكاثونات", en: "Hackathonat templates" },
+        description: {
+          ar: "قوالب سوشيال ميديا بأشكال هندسية وألوان قوية.",
+          en: "Social media templates with geometric shapes and strong colours.",
+        },
+        tags: ["Templates", "Social Media"],
+        link: "#",
+        image: "/work/hackathon.webp",
+        size: "wide",
+        ratio: 1200 / 675,
+      },
+      {
+        title: { ar: "التقاضي الإلكتروني", en: "Electronic litigation" },
+        description: {
+          ar: "إنفوجراف بيلخص خدمة التقاضي الإلكتروني بالأرقام.",
+          en: "Infographic summing up the e-litigation service in numbers.",
+        },
+        tags: ["Infographic"],
+        link: "#",
+        image: "/work/info-court.webp",
+        size: "tall",
+        ratio: 1200 / 1695,
+      },
+      {
+        title: { ar: "عطور Twinkle", en: "Twinkle perfumes" },
+        description: {
+          ar: "تصميم إعلاني لعطر، بإضاءة دافئة وأجواء فاخرة.",
+          en: "Perfume ad with warm light and a luxurious mood.",
+        },
+        tags: ["Social Media", "Ad"],
+        link: "#",
+        image: "/work/twinkle.webp",
+        size: "post",
+        ratio: 1080 / 1350,
+      },
+      {
+        title: { ar: "ستوري يوم التأسيس", en: "Founding Day story" },
+        description: {
+          ar: "ستوري عروض يوم التأسيس لمنصة Linkin.sa.",
+          en: "Founding Day offers story for Linkin.sa.",
+        },
+        tags: ["Story"],
+        link: "#",
+        image: "/work/story-founding.webp",
+        size: "story",
+        ratio: 1080 / 1920,
+      },
+      {
+        title: { ar: "الغازات الصناعية", en: "Industrial gases" },
+        description: {
+          ar: "إنفوجراف بيبسّط دور كل غاز صناعي.",
+          en: "Infographic explaining what each industrial gas does.",
+        },
+        tags: ["Infographic"],
+        link: "#",
+        image: "/work/info-gases.webp",
+        size: "tall",
+        ratio: 736 / 1110,
+      },
+      {
+        title: { ar: "مركز المصالحة", en: "Mediation centre" },
+        description: {
+          ar: "إنفوجراف بيعرّف بمركز المصالحة وأرقامه.",
+          en: "Infographic introducing the mediation centre and its numbers.",
+        },
+        tags: ["Infographic"],
+        link: "#",
+        image: "/work/info-mediation.webp",
+        size: "tall",
+        ratio: 1200 / 1695,
+      },
+    ],
+  },
+  sites: {
+    heading: { ar: "واجهات مواقع", en: "Websites" },
+    subheading: {
+      ar: "واجهات صممتها، ملفوفة على بكرات. اختاري أي واحدة وهتتفرد قدامك",
+      en: "Interfaces I designed, wound on rollers. Pick one and it unrolls",
+    },
+    items: [
+      {
+        title: { ar: "بيت القهوة — متجر أدوات القهوة", en: "Bayt Al-Qahwa — Coffee gear store" },
+        image: "/sites/coffee.webp",
+        link: "",
+      },
+      {
+        title: { ar: "سالي ديزاين — تصاميم تخرج مخصصة", en: "Saly Design — Custom graduation wear" },
+        image: "/sites/saly.webp",
+        link: "",
+      },
+      {
+        title: { ar: "بيت الأليف — لوازم الحيوانات الأليفة", en: "Bayt Al-Aleef — Pet supplies store" },
+        image: "/sites/pets.webp",
+        link: "",
+      },
+    ],
+  },
+  reels: {
+    heading: { ar: "ريلز", en: "Reels" },
+    subheading: {
+      ar: "اضغطي على أي ريل لتشغيله بالصوت",
+      en: "Press any reel to play it with sound",
+    },
+    items: [
+      {
+        title: { ar: "عيد ميلاد بالصلصال", en: "Claymation birthday" },
+        video: "/reels/birthday.mp4",
+        poster: "/reels/birthday.webp",
+      },
+      {
+        title: { ar: "مش كله بيتفتّح في نفس الوقت", en: "Not everything blooms at once" },
+        video: "/reels/bloom.mp4",
+        poster: "/reels/bloom.webp",
+      },
+      {
+        title: { ar: "البالونات والأحلام", en: "Balloons and dreams" },
+        video: "/reels/balloons.mp4",
+        poster: "/reels/balloons.webp",
+      },
+      {
+        title: { ar: "بيت أبو فهد", en: "Beit Abu Fahad" },
+        video: "/reels/abu-fahad.mp4",
+        poster: "/reels/abu-fahad.webp",
+      },
+      {
+        title: { ar: "بيت بنصف السعر", en: "The half-price house" },
+        video: "/reels/half-price-house.mp4",
+        poster: "/reels/half-price-house.webp",
       },
     ],
   },
@@ -213,6 +701,14 @@ export const defaultContent: SiteContent = {
       { label: "GitHub", url: "#" },
       { label: "Instagram", url: "#" },
     ],
+  },
+  game: {
+    enabled: true,
+    heading: { ar: "رصّيها بالمللي", en: "Stack it pixel-perfect" },
+    subheading: {
+      ar: "اضغطي في اللحظة الصح عشان القطعة تنزل متظبطة على اللي تحتها",
+      en: "Press at the right moment so each block lands in line with the one below",
+    },
   },
   footer: {
     text: {

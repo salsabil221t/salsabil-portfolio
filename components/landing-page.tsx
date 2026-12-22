@@ -5,9 +5,13 @@ import { Button } from "@/components/ui/neon-button";
 import { Navbar } from "@/components/navbar";
 import { Reveal } from "@/components/reveal";
 import { HeroScene } from "@/components/scenes/hero-scene";
-import { AboutScene } from "@/components/scenes/about-scene";
+import { TrailScene } from "@/components/scenes/trail-scene";
 import { SkillsScene } from "@/components/scenes/skills-scene";
+import { CompareScene } from "@/components/scenes/compare-scene";
 import { GalleryScene } from "@/components/scenes/gallery-scene";
+import { SitesScene } from "@/components/scenes/sites-scene";
+import { ReelsScene } from "@/components/scenes/reels-scene";
+import { GameScene } from "@/components/scenes/game-scene";
 import { useLanguage } from "@/lib/i18n";
 import type { SiteContent } from "@/lib/content";
 
@@ -21,14 +25,17 @@ export function LandingPage({ content }: { content: SiteContent }) {
       {/* Scroll-driven story: each scene pins to the screen and the
           scroll position drives its animation. */}
       <HeroScene content={content} />
-      <AboutScene content={content} />
+      <TrailScene content={content} />
       <SkillsScene content={content} />
+      <CompareScene content={content} />
       <GalleryScene content={content} />
+      <SitesScene content={content} />
+      <ReelsScene content={content} />
 
       {/* Contact */}
       <section
         id="contact"
-        className="relative scroll-mt-24 bg-gradient-to-b from-background via-navy to-blue pt-40 pb-24 text-white"
+        className="relative scroll-mt-24 bg-gradient-to-b from-background via-navy to-blue pt-20 pb-16 md:pt-28 md:pb-20 text-white"
       >
         <div className="mx-auto max-w-3xl px-4 text-center">
           <Reveal>
@@ -69,6 +76,8 @@ export function LandingPage({ content }: { content: SiteContent }) {
           </Reveal>
         </div>
       </section>
+
+      <GameScene content={content} />
 
       {/* Footer */}
       <footer className="bg-navy py-6 text-center text-sm text-white/60 dark:bg-[#070a1c]">

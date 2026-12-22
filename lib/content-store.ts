@@ -5,6 +5,8 @@ import { Redis } from "@upstash/redis";
 import { SiteContent, defaultContent } from "./content";
 
 const CONTENT_KEY = "site-content";
+const SAMPLE_DESCRIPTION =
+  "A short project description — editable from the dashboard.";
 const LOCAL_FILE = path.join(process.cwd(), "content", "site-content.json");
 
 function getRedis(): Redis | null {
@@ -57,7 +59,18 @@ function withDefaults(stored: unknown): SiteContent {
     }
     return patch as T;
   }
-  return merge(structuredClone(defaultContent), stored);
+  const content = merge(structuredClone(defaultContent), stored);
+  // Content saved before the real work was added still holds the sample
+  // projects; show the real ones unless a sample was edited.
+  if (
+    content.projects.items.length > 0 &&
+    content.projects.items.every(
+      (item) => item.description?.en === SAMPLE_DESCRIPTION
+    )
+  ) {
+    content.projects.items = structuredClone(defaultContent.projects.items);
+  }
+  return content;
 }
 
 export async function getContent(): Promise<SiteContent> {

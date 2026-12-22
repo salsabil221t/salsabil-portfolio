@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
   ExternalLink,
   LoaderCircle,
@@ -14,15 +16,23 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import type { Localized, ProjectSize, SiteContent } from "@/lib/content";
+import type {
+  Localized,
+  ProjectSize,
+  SiteContent,
+  SiteImage,
+} from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { resizeImageFile } from "@/lib/image-resize";
+import { SKILL_ICONS, skillIconKey } from "@/components/ui/skill-icons";
 
 const PROJECT_SIZE_OPTIONS: { value: ProjectSize; label: string }[] = [
-  { value: "small", label: "صغير (1×2)" },
-  { value: "tall", label: "طويل (1×3)" },
-  { value: "wide", label: "عريض (2×2)" },
-  { value: "large", label: "كبير (2×3)" },
+  { value: "post", label: "بوست سوشيال ميديا (4:5)" },
+  { value: "story", label: "ستوري (9:16)" },
+  { value: "small", label: "مربع (1:1)" },
+  { value: "tall", label: "طويل / إنفوجراف" },
+  { value: "wide", label: "عريض (عمودين)" },
+  { value: "large", label: "كبير (عمودين)" },
 ];
 
 /* ---------- small form primitives ---------- */
@@ -91,10 +101,16 @@ function ImageInput({
   value,
   onChange,
   urlPlaceholder = "https://...",
+  maxDimension,
+  forceJpeg,
 }: {
   value: string;
   onChange: (next: string) => void;
   urlPlaceholder?: string;
+  /** Uploads are shrunk to this. */
+  maxDimension?: number;
+  /** Store uploads as JPEG, which keeps very tall screenshots small. */
+  forceJpeg?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
@@ -108,7 +124,7 @@ function ImageInput({
     }
     setError("");
     try {
-      onChange(await resizeImageFile(file));
+      onChange(await resizeImageFile(file, { maxDimension, forceJpeg }));
     } catch {
       setError("تعذّر تحميل الصورة، جربي صورة تانية");
     }
@@ -214,14 +230,252 @@ function RemoveButton({ onClick }: { onClick: () => void }) {
   );
 }
 
+/* ---------- image lists ---------- */
+
+const MAX_GALLERY_IMAGES = 12;
+
+const GALLERY_SLIDERS = [
+  { key: "speed", label: "سرعة الحركة", min: 0, max: 150, step: 5 },
+  { key: "cellSize", label: "حجم المربعات", min: 6, max: 40, step: 1 },
+  { key: "scatter", label: "قوة التفتت", min: 0, max: 320, step: 10 },
+] as const;
+
+const TRAIL_SLIDERS = [
+  { key: "size", label: "حجم الصور", min: 80, max: 280, step: 10 },
+  { key: "spacing", label: "المسافة بين الصور", min: 40, max: 240, step: 10 },
+  { key: "gravity", label: "سرعة السقوط", min: 600, max: 5000, step: 100 },
+] as const;
+
+function Sliders<K extends string>({
+  sliders,
+  values,
+  onChange,
+}: {
+  sliders: readonly {
+    key: K;
+    label: string;
+    min: number;
+    max: number;
+    step: number;
+  }[];
+  values: Record<K, number>;
+  onChange: (key: K, value: number) => void;
+}) {
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      {sliders.map(({ key, label, min, max, step }) => (
+        <Field key={key} label={`${label}: ${values[key]}`}>
+          <input
+            type="range"
+            aria-label={label}
+            min={min}
+            max={max}
+            step={step}
+            value={values[key]}
+            onChange={(e) => onChange(key, Number(e.target.value))}
+            className="w-full accent-[var(--accent)]"
+          />
+        </Field>
+      ))}
+    </div>
+  );
+}
+
+/** Thumbnail loaded the way the hero gallery loads it (CORS), so a link that would
+    not show up on the site is flagged here first. */
+function GalleryThumb({ url }: { url: string }) {
+  const [blocked, setBlocked] = useState(false);
+
+  if (blocked) {
+    return (
+      <p className="flex h-28 w-24 shrink-0 items-center rounded-lg bg-red-500/10 p-2 text-xs leading-relaxed text-red-500">
+        الرابط ده مش هيظهر في الموقع، ارفعي الصورة من جهازك
+      </p>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt=""
+      crossOrigin={url.startsWith("data:") ? undefined : "anonymous"}
+      onError={() => setBlocked(true)}
+      className="h-28 w-24 shrink-0 rounded-lg border border-border object-cover"
+    />
+  );
+}
+
+function ImageListEditor({
+  label,
+  images,
+  maxDimension,
+  onChange,
+}: {
+  label: string;
+  images: SiteImage[];
+  /** Uploads are shrunk to this, since they are saved inside the content. */
+  maxDimension: number;
+  onChange: (mutate: (draft: SiteImage[]) => void) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [link, setLink] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const room = MAX_GALLERY_IMAGES - images.length;
+
+  function add(urls: string[]) {
+    onChange((d) => {
+      d.push(...urls.map((url) => ({ url, alt: { ar: "", en: "" } })));
+    });
+  }
+
+  function move(from: number, to: number) {
+    onChange((d) => {
+      const [image] = d.splice(from, 1);
+      d.splice(to, 0, image);
+    });
+  }
+
+  async function handleFiles(files: File[]) {
+    if (files.length === 0) return;
+    setBusy(true);
+    const results = await Promise.allSettled(
+      files
+        .slice(0, room)
+        .map((file) =>
+          resizeImageFile(file, { maxDimension, forceJpeg: true })
+        )
+    );
+    const urls = results.flatMap((r) =>
+      r.status === "fulfilled" ? [r.value] : []
+    );
+    add(urls);
+    setError(
+      files.length > room
+        ? `الحد الأقصى ${MAX_GALLERY_IMAGES} صورة، فباقي الصور ماتضافتش`
+        : urls.length < files.length
+          ? "في صور ماقدرناش نقراها، جربي ترفعيها JPG أو PNG"
+          : ""
+    );
+    setBusy(false);
+  }
+
+  function addLink() {
+    const url = link.trim();
+    if (!/^https:\/\//i.test(url)) {
+      setError("الرابط لازم يبدأ بـ https://");
+      return;
+    }
+    add([url]);
+    setLink("");
+    setError("");
+  }
+
+  return (
+      <Field
+        label={`${label} (${images.length} من ${MAX_GALLERY_IMAGES})`}
+        hint="تقدري تختاري كذا صورة مرة واحدة. الصور الطولية بتظهر أحسن، والباقي بيتقص من الأطراف."
+      >
+        <div className="space-y-3">
+          {images.map((image, i) => (
+            <div
+              key={i}
+              className="flex items-center gap-3 rounded-2xl border border-border p-3"
+            >
+              <GalleryThumb key={image.url} url={image.url} />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <p className="text-xs text-muted-foreground">
+                  وصف الصورة (اختياري، لقارئات الشاشة)
+                </p>
+                <LocalizedInput
+                  value={image.alt}
+                  onChange={(v) => onChange((d) => (d[i].alt = v))}
+                />
+              </div>
+              <div className="flex flex-col items-center">
+                <button
+                  type="button"
+                  aria-label="تقديم الصورة"
+                  disabled={i === 0}
+                  onClick={() => move(i, i - 1)}
+                  className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted disabled:opacity-30"
+                >
+                  <ArrowUp className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="تأخير الصورة"
+                  disabled={i === images.length - 1}
+                  onClick={() => move(i, i + 1)}
+                  className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted disabled:opacity-30"
+                >
+                  <ArrowDown className="h-4 w-4" />
+                </button>
+                <RemoveButton
+                  onClick={() => onChange((d) => d.splice(i, 1))}
+                />
+              </div>
+            </div>
+          ))}
+
+          {room > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => inputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              >
+                {busy ? (
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Upload className="h-4 w-4" />
+                )}
+                رفع صور
+              </button>
+              <input
+                ref={inputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  handleFiles(Array.from(e.target.files ?? []));
+                  e.target.value = "";
+                }}
+              />
+              <input
+                dir="ltr"
+                value={link}
+                placeholder="https://..."
+                aria-label="رابط صورة"
+                onChange={(e) => setLink(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") addLink();
+                }}
+                className={cn(inputClass, "min-w-48 flex-1")}
+              />
+              <AddButton label="إضافة رابط" onClick={addLink} />
+            </div>
+          ) : null}
+          {error ? <p className="text-xs text-red-500">{error}</p> : null}
+        </div>
+      </Field>
+  );
+}
+
 /* ---------- dashboard ---------- */
 
 const TABS = [
   { id: "hero", label: "الهيرو" },
-  { id: "about", label: "عني" },
+  { id: "trail", label: "الجملة" },
   { id: "skills", label: "المهارات" },
+  { id: "compare", label: "قبل وبعد" },
   { id: "projects", label: "الأعمال" },
+  { id: "sites", label: "المواقع" },
+  { id: "reels", label: "الريلز" },
   { id: "contact", label: "التواصل" },
+  { id: "game", label: "اللعبة" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -231,7 +485,9 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
   const [content, setContent] = useState<SiteContent>(initialContent);
   const [tab, setTab] = useState<TabId>("hero");
   const [saving, setSaving] = useState(false);
-  const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "saved" | "error" | "too-large"
+  >("idle");
 
   function update(mutate: (draft: SiteContent) => void) {
     setContent((prev) => {
@@ -251,7 +507,7 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(content),
       });
-      setStatus(res.ok ? "saved" : "error");
+      setStatus(res.ok ? "saved" : res.status === 413 ? "too-large" : "error");
       if (res.ok) router.refresh();
     } catch {
       setStatus("error");
@@ -325,10 +581,12 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
         </div>
       </header>
 
-      {status === "error" ? (
+      {status === "error" || status === "too-large" ? (
         <div className="mx-auto mt-4 max-w-5xl px-4">
           <p className="rounded-xl bg-red-500/10 px-4 py-3 text-sm font-medium text-red-500">
-            لم يتم الحفظ — تأكدي أنك مسجلة الدخول وحاولي مرة أخرى.
+            {status === "too-large"
+              ? "لم يتم الحفظ — حجم الصور المرفوعة كبير. احذفي بعض الصور وحاولي مرة أخرى."
+              : "لم يتم الحفظ — تأكدي أنك مسجلة الدخول وحاولي مرة أخرى."}
           </p>
         </div>
       ) : null}
@@ -360,16 +618,6 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
                 onChange={(v) => update((d) => (d.hero.tagline = v))}
               />
             </Field>
-            <Field
-              label="نص المكعب المتحرك"
-              hint="ضعي الكلمة بين نجمتين *هكذا* لتظهر مضيئة"
-            >
-              <LocalizedInput
-                multiline
-                value={content.hero.poem}
-                onChange={(v) => update((d) => (d.hero.poem = v))}
-              />
-            </Field>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="الزر الأساسي">
                 <LocalizedInput
@@ -384,73 +632,47 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
                 />
               </Field>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field
-                label="صورة البنت"
-                hint="ارفعي صورة من جهازك، أو الصقي رابط صورة أخرى"
-              >
-                <ImageInput
-                  value={content.hero.girlImageUrl}
-                  onChange={(v) => update((d) => (d.hero.girlImageUrl = v))}
-                />
-              </Field>
-              <Field
-                label="صورة الخلفية (اختياري)"
-                hint="اتركيها فارغة لاستخدام التدرج اللوني"
-              >
-                <ImageInput
-                  value={content.hero.backgroundImageUrl}
-                  onChange={(v) =>
-                    update((d) => (d.hero.backgroundImageUrl = v))
-                  }
-                />
-              </Field>
-            </div>
+            <ImageListEditor
+              label="صور الهيرو"
+              images={content.hero.gallery.images}
+              maxDimension={900}
+              onChange={(mutate) =>
+                update((d) => mutate(d.hero.gallery.images))
+              }
+            />
+            <Sliders
+              sliders={GALLERY_SLIDERS}
+              values={content.hero.gallery}
+              onChange={(key, value) =>
+                update((d) => (d.hero.gallery[key] = value))
+              }
+            />
           </SectionCard>
         ) : null}
 
-        {tab === "about" ? (
-          <SectionCard title="قسم عني">
-            <Field label="العنوان">
-              <LocalizedInput
-                value={content.about.heading}
-                onChange={(v) => update((d) => (d.about.heading = v))}
-              />
-            </Field>
-            <Field label="النبذة">
+        {tab === "trail" ? (
+          <SectionCard title="سكشن الجملة">
+            <Field
+              label="الجملة"
+              hint="ضعي الكلمة بين نجمتين *هكذا* لتظهر داخل إطار. لو الجملة فاضية السكشن بيختفي."
+            >
               <LocalizedInput
                 multiline
-                value={content.about.body}
-                onChange={(v) => update((d) => (d.about.body = v))}
+                value={content.trail.sentence}
+                onChange={(v) => update((d) => (d.trail.sentence = v))}
               />
             </Field>
-            <Field label="نقاط مميزة">
-              <div className="space-y-3">
-                {content.about.highlights.map((highlight, i) => (
-                  <div key={i} className="flex items-start gap-2">
-                    <div className="flex-1">
-                      <LocalizedInput
-                        value={highlight}
-                        onChange={(v) =>
-                          update((d) => (d.about.highlights[i] = v))
-                        }
-                      />
-                    </div>
-                    <RemoveButton
-                      onClick={() =>
-                        update((d) => d.about.highlights.splice(i, 1))
-                      }
-                    />
-                  </div>
-                ))}
-                <AddButton
-                  label="إضافة نقطة"
-                  onClick={() =>
-                    update((d) => d.about.highlights.push({ ar: "", en: "" }))
-                  }
-                />
-              </div>
-            </Field>
+            <ImageListEditor
+              label="الصور اللي بتخرج مع الماوس"
+              images={content.trail.images}
+              maxDimension={480}
+              onChange={(mutate) => update((d) => mutate(d.trail.images))}
+            />
+            <Sliders
+              sliders={TRAIL_SLIDERS}
+              values={content.trail}
+              onChange={(key, value) => update((d) => (d.trail[key] = value))}
+            />
           </SectionCard>
         ) : null}
 
@@ -497,6 +719,50 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
                   <RemoveButton
                     onClick={() => update((d) => d.skills.items.splice(i, 1))}
                   />
+                  <div className="grid w-full gap-4 md:grid-cols-2">
+                    <Field label="أيقونة المهارة">
+                      <div className="flex flex-wrap gap-1.5">
+                        {Object.entries(SKILL_ICONS).map(
+                          ([key, { icon: Icon, label }]) => {
+                            const selected =
+                              !skill.image && skillIconKey(skill, i) === key;
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                title={label}
+                                aria-label={label}
+                                aria-pressed={selected}
+                                onClick={() =>
+                                  update((d) => {
+                                    d.skills.items[i].icon = key;
+                                    d.skills.items[i].image = "";
+                                  })
+                                }
+                                className={cn(
+                                  "rounded-lg border p-2 transition-colors",
+                                  selected
+                                    ? "border-accent! bg-accent text-accent-foreground"
+                                    : "border-border text-muted-foreground hover:border-accent"
+                                )}
+                              >
+                                <Icon className="h-4 w-4" />
+                              </button>
+                            );
+                          }
+                        )}
+                      </div>
+                    </Field>
+                    <Field label="أو صورة / لوجو من عندك (اختياري)">
+                      <ImageInput
+                        value={skill.image ?? ""}
+                        maxDimension={256}
+                        onChange={(v) =>
+                          update((d) => (d.skills.items[i].image = v))
+                        }
+                      />
+                    </Field>
+                  </div>
                 </div>
               ))}
               <AddButton
@@ -511,6 +777,35 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
                 }
               />
             </div>
+          </SectionCard>
+        ) : null}
+
+        {tab === "compare" ? (
+          <SectionCard title="سكشن قبل وبعد">
+            <Field label="العنوان">
+              <LocalizedInput
+                value={content.compare.heading}
+                onChange={(v) => update((d) => (d.compare.heading = v))}
+              />
+            </Field>
+            <Field label="العنوان الفرعي">
+              <LocalizedInput
+                value={content.compare.subheading}
+                onChange={(v) => update((d) => (d.compare.subheading = v))}
+              />
+            </Field>
+            <Field label="كلمة «قبل»">
+              <LocalizedInput
+                value={content.compare.before}
+                onChange={(v) => update((d) => (d.compare.before = v))}
+              />
+            </Field>
+            <Field label="كلمة «بعد»">
+              <LocalizedInput
+                value={content.compare.after}
+                onChange={(v) => update((d) => (d.compare.after = v))}
+              />
+            </Field>
           </SectionCard>
         ) : null}
 
@@ -573,7 +868,10 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
                         }
                       />
                     </Field>
-                    <Field label="مقاس القطعة في الجاليري">
+                    <Field
+                      label="مقاس القطعة في الجاليري"
+                      hint="الطول بيتظبط لوحده على أبعاد الملف، فالتصميم بيظهر كامل"
+                    >
                       <select
                         value={project.size}
                         onChange={(e) =>
@@ -638,6 +936,173 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
                       link: "",
                       image: "",
                       size: "small",
+                    })
+                  )
+                }
+              />
+            </div>
+          </SectionCard>
+        ) : null}
+
+        {tab === "sites" ? (
+          <SectionCard title="قسم واجهات المواقع">
+            <Field label="العنوان">
+              <LocalizedInput
+                value={content.sites.heading}
+                onChange={(v) => update((d) => (d.sites.heading = v))}
+              />
+            </Field>
+            <Field label="العنوان الفرعي">
+              <LocalizedInput
+                value={content.sites.subheading}
+                onChange={(v) => update((d) => (d.sites.subheading = v))}
+              />
+            </Field>
+            <div className="space-y-4">
+              {content.sites.items.map((site, i) => (
+                <div
+                  key={i}
+                  className="space-y-4 rounded-2xl border border-border p-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-bold text-muted-foreground">
+                      موقع {i + 1}
+                    </span>
+                    <RemoveButton
+                      onClick={() => update((d) => d.sites.items.splice(i, 1))}
+                    />
+                  </div>
+                  <Field label="اسم الموقع">
+                    <LocalizedInput
+                      value={site.title}
+                      onChange={(v) =>
+                        update((d) => (d.sites.items[i].title = v))
+                      }
+                    />
+                  </Field>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Field
+                      label="صورة الموقع كامل"
+                      hint="لقطة طويلة للصفحة من أولها لآخرها، وهي بتتحرك لوحدها جوه الإطار"
+                    >
+                      <ImageInput
+                        value={site.image}
+                        maxDimension={4000}
+                        forceJpeg
+                        onChange={(v) =>
+                          update((d) => (d.sites.items[i].image = v))
+                        }
+                      />
+                    </Field>
+                    <Field label="رابط الموقع" hint="اختياري">
+                      <input
+                        dir="ltr"
+                        value={site.link}
+                        placeholder="https://..."
+                        onChange={(e) =>
+                          update(
+                            (d) =>
+                              (d.sites.items[i].link = e.target.value.trim())
+                          )
+                        }
+                        className={inputClass}
+                      />
+                    </Field>
+                  </div>
+                </div>
+              ))}
+              <AddButton
+                label="إضافة موقع"
+                onClick={() =>
+                  update((d) =>
+                    d.sites.items.push({
+                      title: { ar: "", en: "" },
+                      image: "",
+                      link: "",
+                    })
+                  )
+                }
+              />
+            </div>
+          </SectionCard>
+        ) : null}
+
+        {tab === "reels" ? (
+          <SectionCard title="قسم الريلز">
+            <Field label="العنوان">
+              <LocalizedInput
+                value={content.reels.heading}
+                onChange={(v) => update((d) => (d.reels.heading = v))}
+              />
+            </Field>
+            <Field label="العنوان الفرعي">
+              <LocalizedInput
+                value={content.reels.subheading}
+                onChange={(v) => update((d) => (d.reels.subheading = v))}
+              />
+            </Field>
+            <div className="space-y-4">
+              {content.reels.items.map((reel, i) => (
+                <div
+                  key={i}
+                  className="space-y-4 rounded-2xl border border-border p-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-bold text-muted-foreground">
+                      ريل {i + 1}
+                    </span>
+                    <RemoveButton
+                      onClick={() => update((d) => d.reels.items.splice(i, 1))}
+                    />
+                  </div>
+                  <Field label="اسم الريل">
+                    <LocalizedInput
+                      value={reel.title}
+                      onChange={(v) =>
+                        update((d) => (d.reels.items[i].title = v))
+                      }
+                    />
+                  </Field>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Field
+                      label="رابط الفيديو"
+                      hint="رابط ريل إنستجرام، أو يوتيوب شورتس، أو فيديو على جوجل درايف متاح لأي حد معاه الرابط، أو رابط .mp4 مباشر"
+                    >
+                      <input
+                        dir="ltr"
+                        value={reel.video}
+                        placeholder="https://www.instagram.com/reel/..."
+                        onChange={(e) =>
+                          update(
+                            (d) =>
+                              (d.reels.items[i].video = e.target.value.trim())
+                          )
+                        }
+                        className={inputClass}
+                      />
+                    </Field>
+                    <Field
+                      label="صورة الغلاف"
+                      hint="بتظهر قبل ما الريل يشتغل، والأفضل مقاس 9:16"
+                    >
+                      <ImageInput
+                        value={reel.poster}
+                        onChange={(v) =>
+                          update((d) => (d.reels.items[i].poster = v))
+                        }
+                      />
+                    </Field>
+                  </div>
+                </div>
+              ))}
+              <AddButton
+                label="إضافة ريل"
+                onClick={() =>
+                  update((d) =>
+                    d.reels.items.push({
+                      title: { ar: "", en: "" },
+                      video: "",
+                      poster: "",
                     })
                   )
                 }
@@ -718,6 +1183,34 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
               <LocalizedInput
                 value={content.footer.text}
                 onChange={(v) => update((d) => (d.footer.text = v))}
+              />
+            </Field>
+          </SectionCard>
+        ) : null}
+
+        {tab === "game" ? (
+          <SectionCard title="اللعبة في آخر الصفحة">
+            <label className="flex cursor-pointer items-center gap-3 font-medium">
+              <input
+                type="checkbox"
+                checked={content.game.enabled}
+                onChange={(e) =>
+                  update((d) => (d.game.enabled = e.target.checked))
+                }
+                className="h-5 w-5 accent-[#f599c6]"
+              />
+              إظهار اللعبة في الموقع
+            </label>
+            <Field label="العنوان">
+              <LocalizedInput
+                value={content.game.heading}
+                onChange={(v) => update((d) => (d.game.heading = v))}
+              />
+            </Field>
+            <Field label="العنوان الفرعي">
+              <LocalizedInput
+                value={content.game.subheading}
+                onChange={(v) => update((d) => (d.game.subheading = v))}
               />
             </Field>
           </SectionCard>

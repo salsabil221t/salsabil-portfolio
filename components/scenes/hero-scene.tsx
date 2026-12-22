@@ -1,65 +1,73 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useTransform } from "framer-motion";
+import { useTransform } from "framer-motion";
 import { ArrowDown } from "lucide-react";
-import { PoemAnimation } from "@/components/ui/3d-animation";
+import { DisintegratingGallery } from "@/components/ui/disintegrating-gallery";
 import { Button } from "@/components/ui/neon-button";
 import { useLanguage } from "@/lib/i18n";
 import { useSceneProgress } from "@/lib/use-scene-progress";
-import { poemToHTML, type SiteContent } from "@/lib/content";
+import type { SiteContent } from "@/lib/content";
 
-/** Pinned hero: scrolling zooms into the screen in front of the girl,
-    then hands off to the About scene. */
+/** Hero: the image strip breaks into squares as it scrolls away; the name
+    and buttons stay so the screen never goes empty. */
 export function HeroScene({ content }: { content: SiteContent }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
-  const scrollYProgress = useSceneProgress(ref);
+  const scrollYProgress = useSceneProgress(ref, 0, 0.8);
 
-  const copyOpacity = useTransform(scrollYProgress, [0, 0.22], [1, 0]);
-  const copyY = useTransform(scrollYProgress, [0, 0.22], [0, 40]);
+  const dissolve = useTransform(scrollYProgress, [0.08, 1], [0, 1]);
+
+  const { gallery } = content.hero;
+  const images = gallery.images
+    .filter((image) => image.url)
+    .map((image) => ({ url: image.url, alt: t(image.alt) }));
 
   return (
-    <div ref={ref} id="home" className="relative h-[190vh]">
-      <div className="sticky top-0 h-screen overflow-hidden">
-        {/* blend the hero's dark backdrop into the page background */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-44 bg-gradient-to-b from-transparent to-background" />
-        <PoemAnimation
-          poemHTML={poemToHTML(t(content.hero.poem))}
-          backgroundImageUrl={content.hero.backgroundImageUrl || undefined}
-          girlImageUrl={content.hero.girlImageUrl || undefined}
-          zoomProgress={scrollYProgress}
+    <div ref={ref} id="home" className="relative h-[110vh]">
+      <header className="sticky top-0 flex h-screen flex-col overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#fbc6df_0%,#ddcffa_50%,#f7f8f6_100%)] dark:bg-[radial-gradient(120%_90%_at_50%_0%,#121735_0%,#060814_55%,#020308_100%)] pt-16">
+        {/* blend the hero's backdrop into the page background */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent to-background" />
+
+        <DisintegratingGallery
+          className="min-h-0 w-full flex-1"
+          images={images}
+          speed={gallery.speed}
+          cellSize={gallery.cellSize}
+          scatter={gallery.scatter}
+          rtl={lang === "ar"}
+          dissolve={dissolve}
+          label={lang === "ar" ? "معرض صور" : "Image gallery"}
+        />
+
+        <div
+          className="relative z-10 mx-auto flex max-w-[720px] shrink-0 flex-col items-center px-4 pb-8 text-center"
         >
-          <motion.div
-            style={{ opacity: copyOpacity, y: copyY }}
-            className="flex flex-col items-center"
-          >
-            <p className="mb-1 text-lg font-medium text-mint/90">
-              {t(content.hero.greeting)}
-            </p>
-            <h1 className="mb-3 text-5xl font-extrabold tracking-tight text-white drop-shadow-lg md:text-6xl">
-              {t(content.hero.name)}
-              <span className="text-sky">.</span>
-            </h1>
-            <p className="mb-6 max-w-xl text-lg leading-relaxed text-white/85">
-              {t(content.hero.tagline)}
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <a href="#projects">
-                <Button variant="solid" size="lg" className="font-semibold">
-                  {t(content.hero.ctaPrimary)}
-                </Button>
-              </a>
-              <a href="#contact">
-                <Button size="lg" className="font-semibold text-white">
-                  {t(content.hero.ctaSecondary)}
-                </Button>
-              </a>
-            </div>
-            <ArrowDown className="mt-6 h-5 w-5 animate-bounce text-white/50" />
-          </motion.div>
-        </PoemAnimation>
-      </div>
+          <p className="mb-1 text-lg font-medium text-navy dark:text-mint/90">
+            {t(content.hero.greeting)}
+          </p>
+          <h1 className="mb-3 text-5xl font-extrabold tracking-tight text-foreground dark:text-white dark:drop-shadow-lg md:text-6xl">
+            {t(content.hero.name)}
+            <span className="text-sky">.</span>
+          </h1>
+          <p className="mb-6 max-w-xl text-lg leading-relaxed text-foreground/85 dark:text-white/85">
+            {t(content.hero.tagline)}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a href="#projects">
+              <Button variant="solid" size="lg" className="font-semibold">
+                {t(content.hero.ctaPrimary)}
+              </Button>
+            </a>
+            <a href="#contact">
+              <Button size="lg" className="border-foreground/40! font-semibold dark:border-accent/40! dark:text-white">
+                {t(content.hero.ctaSecondary)}
+              </Button>
+            </a>
+          </div>
+          <ArrowDown className="mt-6 h-5 w-5 animate-bounce text-foreground/50 dark:text-white/50" />
+        </div>
+      </header>
     </div>
   );
 }
