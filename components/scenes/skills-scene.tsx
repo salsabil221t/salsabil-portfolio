@@ -1,12 +1,13 @@
 "use client";
 
 import { HoverIconList } from "@/components/ui/hover-icon-list";
+import { SkillArt } from "@/components/ui/skill-art";
 import { SKILL_ICONS, skillIconKey } from "@/components/ui/skill-icons";
 import { Reveal } from "@/components/reveal";
 import { useLanguage } from "@/lib/i18n";
 import type { SiteContent } from "@/lib/content";
 
-/** Skills as a list of large names; pointing at one shows its icon. */
+/** Skills as a list of large names; pointing at one shows its illustration. */
 export function SkillsScene({ content }: { content: SiteContent }) {
   const { t } = useLanguage();
   const { skills } = content;
@@ -24,12 +25,15 @@ export function SkillsScene({ content }: { content: SiteContent }) {
       </Reveal>
       <Reveal className="w-full max-w-5xl" delay={0.1}>
         <HoverIconList
-          items={skills.items.map((skill, i) => ({
-            label: t(skill.name),
-            note: `${skill.level}%`,
-            icon: SKILL_ICONS[skillIconKey(skill, i)].icon,
-            image: skill.image,
-          }))}
+          items={skills.items.map((skill, i) => {
+            const key = skillIconKey(skill, i);
+            return {
+              label: t(skill.name),
+              note: `${skill.level}%`,
+              art: <SkillArt name={key} icon={SKILL_ICONS[key].icon} />,
+              image: skill.image,
+            };
+          })}
         />
       </Reveal>
     </section>

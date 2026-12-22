@@ -167,3 +167,151 @@ html[lang="ar"] body {
     translate: 0 -12px;
   }
 }
+
+/* ----- skill illustrations (components/ui/skill-art.tsx) ----- */
+.skill-sway,
+.skill-hop,
+.skill-tap,
+.skill-key,
+.skill-blob,
+.skill-talk,
+.skill-brush {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.skill-walk {
+  offset-rotate: 0deg;
+  offset-distance: 45%;
+}
+.skill-still * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skill-sway {
+    animation: skill-sway 3.2s ease-in-out infinite;
+  }
+  .skill-glance {
+    animation: skill-glance 4.5s ease-in-out infinite;
+  }
+  .skill-swap-down {
+    animation: skill-swap 3.6s ease-in-out infinite;
+    --shift: 41px;
+  }
+  .skill-swap-up {
+    animation: skill-swap 3.6s ease-in-out infinite;
+    --shift: -41px;
+  }
+  .skill-tap {
+    animation: skill-tap 1.8s ease-in-out infinite;
+  }
+  .skill-dashes {
+    animation: skill-dashes 0.9s linear infinite;
+  }
+  .skill-walk {
+    animation: skill-walk 4.5s ease-in-out infinite;
+  }
+  .skill-hop {
+    animation: skill-hop 1.1s ease-in-out infinite;
+  }
+  .skill-key {
+    animation: skill-key 0.72s ease-in-out infinite;
+  }
+  .skill-talk {
+    animation: skill-blob 1.4s ease-in-out infinite;
+  }
+  .skill-blob {
+    animation: skill-blob 1.8s ease-in-out infinite;
+  }
+  .skill-brush {
+    transform-origin: 100% 0;
+    animation: skill-brush 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes skill-sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes skill-glance {
+  0%,
+  30%,
+  100% {
+    transform: translateX(0);
+  }
+  38%,
+  58% {
+    transform: translateX(4px);
+  }
+  66%,
+  88% {
+    transform: translateX(-4px);
+  }
+}
+@keyframes skill-swap {
+  0%,
+  30%,
+  100% {
+    transform: translateY(0);
+  }
+  50%,
+  80% {
+    transform: translateY(var(--shift));
+  }
+}
+@keyframes skill-tap {
+  0%,
+  100% {
+    transform: translate(4px, 4px);
+  }
+  50% {
+    transform: translate(-6px, -8px) scale(0.92);
+  }
+}
+@keyframes skill-dashes {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@keyframes skill-walk {
+  0%,
+  5% {
+    offset-distance: 0%;
+  }
+  75%,
+  90% {
+    offset-distance: 82%;
+  }
+  100% {
+    offset-distance: 0%;
+  }
+}
+@keyframes skill-hop {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes skill-key {
+  50% {
+    transform: translateY(4px);
+  }
+}
+@keyframes skill-blob {
+  50% {
+    transform: scale(1.18);
+  }
+}
+@keyframes skill-brush {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}

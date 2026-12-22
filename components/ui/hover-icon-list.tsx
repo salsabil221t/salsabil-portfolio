@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   motion,
   useMotionValue,
@@ -9,42 +9,42 @@ import {
   useTransform,
   useVelocity,
 } from "framer-motion";
-import type { LucideIcon } from "lucide-react";
 
 export interface HoverIconItem {
   label: string;
   /** Small text at the end of the row. */
   note: string;
-  icon: LucideIcon;
-  /** Shown instead of the icon when set. */
+  /** Illustration that fills the card. */
+  art: ReactNode;
+  /** Shown instead of the illustration when set. */
   image?: string;
 }
 
-const CARD = 176;
+const CARD = 232;
+/** Space between stacked cards, so a neighbour never peeks in at the edge. */
+const STACK_GAP = 12;
 const FOLLOW = { stiffness: 160, damping: 22 };
 const MAX_TILT = 14;
 const CARD_COLORS = ["#f599c6", "#ffea88", "#7dccad", "#9db8dc"];
-const INK = "#1f2440";
 
-function Glyph({ item, className }: { item: HoverIconItem; className: string }) {
-  const Icon = item.icon;
+function Glyph({ item }: { item: HoverIconItem }) {
   return item.image ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={item.image} alt="" className="h-full w-full object-cover" />
   ) : (
-    <Icon className={className} strokeWidth={1.5} />
+    item.art
   );
 }
 
 /**
- * A list of large names. Pointing at one brings up a card with its icon that
+ * A list of large names. Pointing at one brings up a card with its illustration that
  * trails the pointer on a spring, tilts with its speed, and rolls to the next
- * icon when the pointer changes rows. Touch screens show the icons in the rows.
+ * one when the pointer changes rows. Touch screens show them in the rows.
  */
 export function HoverIconList({ items }: { items: HoverIconItem[] }) {
   const listRef = useRef<HTMLUListElement>(null);
   const [hovered, setHovered] = useState<{ index: number; fresh: boolean } | null>(null);
-  // the card keeps its last icon while it fades out
+  // the card keeps its last picture while it fades out
   const [shown, setShown] = useState(0);
   const reducedMotion = useReducedMotion();
 
@@ -60,7 +60,7 @@ export function HoverIconList({ items }: { items: HoverIconItem[] }) {
     if (!rect) return;
     const px = event.clientX - rect.left;
     // sit beside the pointer, towards the middle, so names stay readable
-    const aside = (0.5 - px / rect.width) * CARD * 2.6;
+    const aside = (0.5 - px / rect.width) * CARD * 3.2;
     const nextX = px + aside - CARD / 2;
     const nextY = event.clientY - rect.top - CARD / 2;
     targetX.set(nextX);
@@ -100,10 +100,10 @@ export function HoverIconList({ items }: { items: HoverIconItem[] }) {
           >
             <span
               aria-hidden
-              style={{ backgroundColor: CARD_COLORS[i % CARD_COLORS.length], color: INK }}
-              className="hidden h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl [@media(hover:none)]:flex"
+              style={{ backgroundColor: CARD_COLORS[i % CARD_COLORS.length] }}
+              className="hidden h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl [@media(hover:none)]:flex"
             >
-              <Glyph item={item} className="h-6 w-6" />
+              <Glyph item={item} />
             </span>
             <span
               className={`min-w-0 flex-1 text-2xl font-extrabold leading-snug transition-transform duration-300 sm:text-4xl md:text-6xl md:leading-snug ${
@@ -122,7 +122,14 @@ export function HoverIconList({ items }: { items: HoverIconItem[] }) {
       <motion.li
         aria-hidden
         role="presentation"
-        style={{ x, y, rotate: reducedMotion ? 0 : tilt, width: CARD, height: CARD }}
+        style={{
+          x,
+          y,
+          rotate: reducedMotion ? 0 : tilt,
+          width: CARD,
+          height: CARD,
+          backgroundColor: CARD_COLORS[shown % CARD_COLORS.length],
+        }}
         initial={false}
         animate={{ opacity: hovered ? 1 : 0, scale: hovered || reducedMotion ? 1 : 0.5 }}
         transition={{ duration: reducedMotion ? 0 : 0.22, ease: "easeOut" }}
@@ -130,7 +137,7 @@ export function HoverIconList({ items }: { items: HoverIconItem[] }) {
       >
         <motion.div
           initial={false}
-          animate={{ y: -shown * CARD }}
+          animate={{ y: -shown * (CARD + STACK_GAP) }}
           transition={
             reducedMotion || hovered?.fresh
               ? { duration: 0 }
@@ -142,12 +149,12 @@ export function HoverIconList({ items }: { items: HoverIconItem[] }) {
               key={i}
               style={{
                 height: CARD,
+                marginBottom: STACK_GAP,
                 backgroundColor: CARD_COLORS[i % CARD_COLORS.length],
-                color: INK,
               }}
-              className="flex items-center justify-center"
+              className={hovered && shown === i ? undefined : "skill-still"}
             >
-              <Glyph item={item} className="h-24 w-24" />
+              <Glyph item={item} />
             </div>
           ))}
         </motion.div>

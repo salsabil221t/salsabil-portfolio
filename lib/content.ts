@@ -634,8 +634,8 @@ export const defaultContent: SiteContent = {
   sites: {
     heading: { ar: "واجهات مواقع", en: "Websites" },
     subheading: {
-      ar: "واجهات صممتها، ملفوفة على بكرات. وكل واحدة بتتفرد بلمسة",
-      en: "Interfaces I designed, wound on rollers. Pick one and it unrolls",
+      ar: "واجهات صممتها، ملفوفة على بكرات. وكل واحدة بتتفرد بضغطة وبتتقلّب بالسحب",
+      en: "Interfaces I designed, wound on rollers. Click one to unroll it, drag to move through the page",
     },
     items: [
       {
