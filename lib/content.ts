@@ -697,9 +697,9 @@ export const defaultContent: SiteContent = {
     },
     email: "salsabilomran910@gmail.com",
     socials: [
-      { label: "LinkedIn", url: "#" },
-      { label: "GitHub", url: "#" },
-      { label: "Instagram", url: "#" },
+      { label: "Instagram", url: "https://www.instagram.com/salsabil_creates/" },
+      { label: "Behance", url: "https://www.behance.net/salsabilomran" },
+      { label: "Facebook", url: "https://www.facebook.com/1415726474950673" },
     ],
   },
   game: {
