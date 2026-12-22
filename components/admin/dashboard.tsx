@@ -475,7 +475,7 @@ const TABS = [
   { id: "sites", label: "المواقع" },
   { id: "reels", label: "الريلز" },
   { id: "contact", label: "التواصل" },
-  { id: "game", label: "اللعبة" },
+  { id: "game", label: "الألعاب" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -1189,31 +1189,58 @@ export function Dashboard({ initialContent }: { initialContent: SiteContent }) {
         ) : null}
 
         {tab === "game" ? (
-          <SectionCard title="اللعبة في آخر الصفحة">
-            <label className="flex cursor-pointer items-center gap-3 font-medium">
-              <input
-                type="checkbox"
-                checked={content.game.enabled}
-                onChange={(e) =>
-                  update((d) => (d.game.enabled = e.target.checked))
-                }
-                className="h-5 w-5 accent-[#f599c6]"
-              />
-              إظهار اللعبة في الموقع
-            </label>
-            <Field label="العنوان">
-              <LocalizedInput
-                value={content.game.heading}
-                onChange={(v) => update((d) => (d.game.heading = v))}
-              />
-            </Field>
-            <Field label="العنوان الفرعي">
-              <LocalizedInput
-                value={content.game.subheading}
-                onChange={(v) => update((d) => (d.game.subheading = v))}
-              />
-            </Field>
-          </SectionCard>
+          <div className="space-y-6">
+            <SectionCard title="لعبة العميل (بعد الأعمال)">
+              <label className="flex cursor-pointer items-center gap-3 font-medium">
+                <input
+                  type="checkbox"
+                  checked={content.clientGame.enabled}
+                  onChange={(e) =>
+                    update((d) => (d.clientGame.enabled = e.target.checked))
+                  }
+                  className="h-5 w-5 accent-[#f599c6]"
+                />
+                إظهار اللعبة في الموقع
+              </label>
+              <Field label="العنوان">
+                <LocalizedInput
+                  value={content.clientGame.heading}
+                  onChange={(v) => update((d) => (d.clientGame.heading = v))}
+                />
+              </Field>
+              <Field label="العنوان الفرعي">
+                <LocalizedInput
+                  value={content.clientGame.subheading}
+                  onChange={(v) => update((d) => (d.clientGame.subheading = v))}
+                />
+              </Field>
+            </SectionCard>
+            <SectionCard title="اللعبة في آخر الصفحة">
+              <label className="flex cursor-pointer items-center gap-3 font-medium">
+                <input
+                  type="checkbox"
+                  checked={content.game.enabled}
+                  onChange={(e) =>
+                    update((d) => (d.game.enabled = e.target.checked))
+                  }
+                  className="h-5 w-5 accent-[#f599c6]"
+                />
+                إظهار اللعبة في الموقع
+              </label>
+              <Field label="العنوان">
+                <LocalizedInput
+                  value={content.game.heading}
+                  onChange={(v) => update((d) => (d.game.heading = v))}
+                />
+              </Field>
+              <Field label="العنوان الفرعي">
+                <LocalizedInput
+                  value={content.game.subheading}
+                  onChange={(v) => update((d) => (d.game.subheading = v))}
+                />
+              </Field>
+            </SectionCard>
+          </div>
         ) : null}
       </main>
     </div>

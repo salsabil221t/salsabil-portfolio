@@ -9,6 +9,7 @@ import { TrailScene } from "@/components/scenes/trail-scene";
 import { SkillsScene } from "@/components/scenes/skills-scene";
 import { CompareScene } from "@/components/scenes/compare-scene";
 import { GalleryScene } from "@/components/scenes/gallery-scene";
+import { ClientGameScene } from "@/components/scenes/client-game-scene";
 import { SitesScene } from "@/components/scenes/sites-scene";
 import { ReelsScene } from "@/components/scenes/reels-scene";
 import { GameScene } from "@/components/scenes/game-scene";
@@ -29,6 +30,7 @@ export function LandingPage({ content }: { content: SiteContent }) {
       <SkillsScene content={content} />
       <CompareScene content={content} />
       <GalleryScene content={content} />
+      <ClientGameScene content={content} />
       <SitesScene content={content} />
       <ReelsScene content={content} />
 

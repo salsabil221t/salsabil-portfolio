@@ -315,3 +315,74 @@ html[lang="ar"] body {
     transform: rotate(9deg);
   }
 }
+
+/* ---------- "one more revision" game ---------- */
+
+/* the clock is information, so it runs even with reduced motion */
+.client-clock {
+  animation: client-clock linear both;
+}
+.client-heat {
+  animation: client-heat ease-in both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .client-shake {
+    animation: client-shake 0.4s ease-in-out;
+  }
+  .client-hop {
+    animation: client-hop 0.5s ease-out;
+  }
+  .client-breathe {
+    animation: client-breathe 2.4s ease-in-out infinite;
+  }
+  .client-blink {
+    transform-origin: 60px 54px;
+    animation: client-blink 3.4s linear infinite;
+  }
+}
+@keyframes client-clock {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes client-heat {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+@keyframes client-shake {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+@keyframes client-hop {
+  40% {
+    transform: translateY(-14px);
+  }
+}
+@keyframes client-breathe {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes client-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}

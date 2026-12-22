@@ -169,6 +169,12 @@ export interface SiteContent {
     email: string;
     socials: SocialLink[];
   };
+  /** Client-revisions game, right after the projects. */
+  clientGame: {
+    enabled: boolean;
+    heading: Localized;
+    subheading: Localized;
+  };
   /** Small game that closes the page. */
   game: {
     enabled: boolean;
@@ -701,6 +707,14 @@ export const defaultContent: SiteContent = {
       { label: "Behance", url: "https://www.behance.net/salsabilomran" },
       { label: "Facebook", url: "https://www.facebook.com/1415726474950673" },
     ],
+  },
+  clientGame: {
+    enabled: true,
+    heading: { ar: "العميل عايز تعديل", en: "One more revision" },
+    subheading: {
+      ar: "ضغطة على الجزء المطلوب في التصميم، قبل أن ينفد صبر العميل",
+      en: "Press the part the client is asking about, before their patience runs out",
+    },
   },
   game: {
     enabled: true,
