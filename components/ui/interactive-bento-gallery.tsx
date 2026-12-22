@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   motion,
   AnimatePresence,
+  useDragControls,
   useTransform,
   type MotionValue,
   type PanInfo,
@@ -151,6 +152,7 @@ const MediaItem = ({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={item.url}
+      draggable={false}
       alt={item.title}
       className={`${className} ${contain ? "object-contain" : "object-cover"} cursor-pointer`}
       onClick={onClick}
@@ -436,6 +438,8 @@ const BentoTile = ({
   onDragEnd: (index: number, info: PanInfo) => void;
 }) => {
   const slotRef = useRef<HTMLDivElement>(null);
+  // Tiles are reordered with a mouse only; a finger on a tile scrolls the page.
+  const dragControls = useDragControls();
   const [loadedRatio, setLoadedRatio] = useState<number | null>(null);
   const progress = useEnterProgress(slotRef, 0.3, (index % 4) * 0.03);
   const popOpacity = useTransform(progress, [0, 0.35], [0, 1]);
@@ -455,10 +459,15 @@ const BentoTile = ({
       }}
     >
       <motion.div
-        className="relative cursor-move"
+        className="relative cursor-pointer select-none md:cursor-move"
         onClick={() => !isDragging && onSelect(item)}
         style={{ opacity: popOpacity, scale: popScale, height: Math.round(height) }}
         drag
+        dragListener={false}
+        dragControls={dragControls}
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse") dragControls.start(e);
+        }}
         dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
         dragElastic={1}
         onDragStart={onDragStart}
