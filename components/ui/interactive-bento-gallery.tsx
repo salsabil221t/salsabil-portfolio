@@ -3,10 +3,8 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   motion,
   AnimatePresence,
-  useDragControls,
   useTransform,
   type MotionValue,
-  type PanInfo,
 } from "framer-motion";
 import { ExternalLink, X } from "lucide-react";
 import { useEnterProgress } from "@/lib/use-scene-progress";
@@ -185,8 +183,6 @@ const GalleryModal = ({
   mediaItems,
   linkLabel,
 }: GalleryModalProps) => {
-  const [dockPosition, setDockPosition] = useState({ x: 0, y: 0 });
-
   if (!isOpen) return null;
 
   // The dock shows the open project and its neighbours, so it fits a phone.
@@ -295,25 +291,14 @@ const GalleryModal = ({
         </motion.button>
       </motion.div>
 
-      {/* Draggable Dock */}
-      <motion.div
-        drag
-        dragMomentum={false}
-        dragElastic={0.1}
-        initial={false}
-        animate={{ x: dockPosition.x, y: dockPosition.y }}
-        onDragEnd={(_, info) => {
-          setDockPosition((prev) => ({
-            x: prev.x + info.offset.x,
-            y: prev.y + info.offset.y,
-          }));
-        }}
-        className="fixed z-50 left-1/2 bottom-4 -translate-x-1/2 touch-none"
+      {/* Dock */}
+      <div
+        className="fixed z-50 left-1/2 bottom-4 -translate-x-1/2"
       >
         <motion.div
           className="relative rounded-xl bg-sky/20 backdrop-blur-xl
                    border border-blue/30 shadow-lg
-                   cursor-grab active:cursor-grabbing"
+"
         >
           <div className="flex items-center -space-x-2 px-3 py-2">
             {dockItems.map((item, index) => (
@@ -370,7 +355,7 @@ const GalleryModal = ({
             ))}
           </div>
         </motion.div>
-      </motion.div>
+      </div>
     </>
   );
 };
@@ -424,22 +409,14 @@ const BentoTile = ({
   item,
   index,
   columnWidth,
-  isDragging,
   onSelect,
-  onDragStart,
-  onDragEnd,
 }: {
   item: MediaItemType;
   index: number;
   columnWidth: number;
-  isDragging: boolean;
   onSelect: (item: MediaItemType) => void;
-  onDragStart: () => void;
-  onDragEnd: (index: number, info: PanInfo) => void;
 }) => {
   const slotRef = useRef<HTMLDivElement>(null);
-  // Tiles are reordered with a mouse only; a finger on a tile scrolls the page.
-  const dragControls = useDragControls();
   const [loadedRatio, setLoadedRatio] = useState<number | null>(null);
   const progress = useEnterProgress(slotRef, 0.3, (index % 4) * 0.03);
   const popOpacity = useTransform(progress, [0, 0.35], [0, 1]);
@@ -459,26 +436,16 @@ const BentoTile = ({
       }}
     >
       <motion.div
-        className="relative cursor-pointer select-none md:cursor-move"
-        onClick={() => !isDragging && onSelect(item)}
+        className="relative cursor-pointer select-none"
+        onClick={() => onSelect(item)}
         style={{ opacity: popOpacity, scale: popScale, height: Math.round(height) }}
-        drag
-        dragListener={false}
-        dragControls={dragControls}
-        onPointerDown={(e) => {
-          if (e.pointerType === "mouse") dragControls.start(e);
-        }}
-        dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
-        dragElastic={1}
-        onDragStart={onDragStart}
-        onDragEnd={(e, info) => onDragEnd(index, info)}
       >
         <TileFrame progress={progress} from={0.75} />
         <MediaItem
           item={item}
           className="absolute inset-0 h-full w-full p-1.5"
           onRatio={setLoadedRatio}
-          onClick={() => !isDragging && onSelect(item)}
+          onClick={() => onSelect(item)}
         />
         <motion.div
           className="absolute inset-1.5 flex flex-col justify-end p-2 sm:p-3 md:p-4"
@@ -515,13 +482,6 @@ const InteractiveBentoGallery: React.FC<InteractiveBentoGalleryProps> = ({
   linkLabel,
 }) => {
   const [selectedItem, setSelectedItem] = useState<MediaItemType | null>(null);
-  const [items, setItems] = useState(mediaItems);
-  const [isDragging, setIsDragging] = useState(false);
-
-  // Keep local order in sync when content changes (e.g. after a dashboard save)
-  useEffect(() => {
-    setItems(mediaItems);
-  }, [mediaItems]);
 
   // Tile heights are worked out from the width of one column.
   const gridRef = useRef<HTMLDivElement>(null);
@@ -566,7 +526,7 @@ const InteractiveBentoGallery: React.FC<InteractiveBentoGalleryProps> = ({
             isOpen={true}
             onClose={() => setSelectedItem(null)}
             setSelectedItem={setSelectedItem}
-            mediaItems={items}
+            mediaItems={mediaItems}
             linkLabel={linkLabel}
           />
         ) : null}
@@ -576,30 +536,13 @@ const InteractiveBentoGallery: React.FC<InteractiveBentoGalleryProps> = ({
         className="grid grid-flow-dense auto-rows-[1px] grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
         style={{ columnGap: TILE_GAP }}
       >
-        {items.map((item, index) => (
+        {mediaItems.map((item, index) => (
           <BentoTile
             key={item.id}
             item={item}
             index={index}
             columnWidth={columnWidth}
-            isDragging={isDragging}
             onSelect={setSelectedItem}
-            onDragStart={() => setIsDragging(true)}
-            onDragEnd={(idx, info) => {
-              setIsDragging(false);
-              const moveDistance = info.offset.x + info.offset.y;
-              if (Math.abs(moveDistance) > 50) {
-                const newItems = [...items];
-                const draggedItem = newItems[idx];
-                const targetIndex =
-                  moveDistance > 0
-                    ? Math.min(idx + 1, items.length - 1)
-                    : Math.max(idx - 1, 0);
-                newItems.splice(idx, 1);
-                newItems.splice(targetIndex, 0, draggedItem);
-                setItems(newItems);
-              }
-            }}
           />
         ))}
       </div>
