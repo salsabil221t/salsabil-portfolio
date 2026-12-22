@@ -23,7 +23,7 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://salsabil-portfolio-sable.vercel.app"),
+  metadataBase: new URL("https://salsabilcreates.com"),
   title: "سلسبيل · Salsabil",
   description: "أعمال سلسبيل في تصميم الواجهات والهوية البصرية والحملات الإعلانية · Interface, brand and campaign design by Salsabil",
   openGraph: {
