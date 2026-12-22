@@ -387,17 +387,16 @@ html[lang="ar"] body {
   }
 }
 
-/* ---------- crew sitting on the contact buttons ---------- */
+/* ---------- crew growing out of the contact buttons ---------- */
 
 .sitter {
   transition: transform 0.45s cubic-bezier(0.34, 1.7, 0.6, 1);
 }
 .sitter[data-raised] {
-  transform: translateY(-20px);
+  transform: translateY(-24px);
 }
-.sitter[data-mood="sad"] .sitter-body {
-  transform: translateY(3px) scaleY(0.95);
-  transform-origin: 30px 51px;
+.sitter[data-mood="sad"] {
+  transform: translateY(4px);
 }
 @media (prefers-reduced-motion: no-preference) {
   .sitter-sign {
@@ -413,13 +412,6 @@ html[lang="ar"] body {
   }
   .sitter[data-mood="happy"] .sitter-body {
     animation: sitter-bounce 0.44s ease-in-out infinite;
-  }
-  .sitter-legs path {
-    transform-origin: 30px 49px;
-    animation: sitter-kick 1.2s ease-in-out infinite;
-  }
-  .sitter[data-mood="sad"] .sitter-legs path {
-    animation: none;
   }
   .sitter-clap-start {
     transform-origin: 11px 32px;
@@ -454,11 +446,6 @@ html[lang="ar"] body {
 @keyframes sitter-bounce {
   50% {
     transform: translateY(-2.5px);
-  }
-}
-@keyframes sitter-kick {
-  50% {
-    transform: rotate(7deg);
   }
 }
 @keyframes sitter-clap-start {

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Link as LinkIcon, Mail } from "lucide-react";
-import { Button } from "@/components/ui/neon-button";
 import type { SocialLink } from "@/lib/content";
 
 const INK = "#1b1730";
@@ -11,87 +10,103 @@ const LINE = { stroke: INK, strokeWidth: 2.6, strokeLinecap: "round", strokeLine
 
 type Mood = "calm" | "happy" | "sad";
 
+/** Bodies run far below the button's edge (y = 47), so a jump never shows their end. */
 const BODIES = {
-  circle: { color: "#ffd84d", path: <circle cx={30} cy={31} r={20} /> },
-  square: { color: "#7dccad", path: <rect x={11} y={13} width={38} height={38} rx={10} /> },
-  triangle: { color: "#cdb9f5", path: <path d="M27 14q3-5 6 0l17 31q3 6-4 6H14q-7 0-4-6Z" /> },
-  drop: { color: "#ffb38a", path: <path d="M30 9C40 20 50 27 50 37c0 10-9 14-20 14s-20-4-20-14c0-10 10-17 20-28Z" /> },
+  circle: "M10 31a20 20 0 0 1 40 0v70H10Z",
+  square: "M11 23q0-10 10-10h18q10 0 10 10v78H11Z",
+  triangle: "M27 14q3-5 6 0L51 47v54H9V47Z",
+  drop: "M30 9C40 20 50 27 50 37v64H10V37c0-10 10-17 20-28Z",
 };
 type Shape = keyof typeof BODIES;
 
-/** Someone small sitting on the top edge of a button (y = 51 in the drawing). */
-function Sitter({ shape, mood, delay = 0, sign }: { shape: Shape; mood: Mood; delay?: number; sign?: ReactNode }) {
-  const { color, path } = BODIES[shape];
+/** An outlined arm in the body's colour, ending in a round hand. */
+function Arm({ d, color }: { d: string; color: string }) {
+  return (
+    <g fill="none" strokeLinecap="round">
+      <path d={d} stroke={INK} strokeWidth={10} />
+      <path d={d} stroke={color} strokeWidth={4.8} />
+    </g>
+  );
+}
+
+/** Someone growing out of the top edge of a button: same fill and outline, and
+    no line between the two, so both read as one shape. */
+function Sitter({
+  shape,
+  color,
+  mood,
+  delay = 0,
+  sign,
+}: {
+  shape: Shape;
+  color: string;
+  mood: Mood;
+  delay?: number;
+  sign?: ReactNode;
+}) {
+  const clip = useId();
   const raised = sign !== undefined;
   const face = raised ? "happy" : mood;
-  const armsUp = raised || mood === "happy";
+  const low = shape === "triangle";
+  const timing = { animationDelay: `${delay}s` };
   return (
-    <svg
-      viewBox="0 0 60 64"
-      aria-hidden
-      className="sitter h-[51px] w-12 overflow-visible"
-      data-mood={face}
-      data-raised={raised || undefined}
-      style={{ animationDelay: `${delay}s` }}
-    >
-      <g className="sitter-legs" fill="none" {...LINE}>
-        <path d="M23 49v9h-4" style={{ animationDelay: `${delay}s` }} />
-        <path d="M37 49v9h4" style={{ animationDelay: `${delay - 0.6}s` }} />
-      </g>
-      {raised ? (
-        <g className="sitter-sign">
-          <rect x={7} y={-42} width={46} height={40} rx={10} fill="#fff7ec" {...LINE} />
-          <svg x={17} y={-35} width={26} height={26} viewBox="0 0 24 24">
-            {sign}
-          </svg>
-        </g>
-      ) : null}
-      <g className="sitter-body" style={{ animationDelay: `${delay}s` }}>
-        <g fill={color} {...LINE}>
-          {path}
-        </g>
-        <g transform={shape === "triangle" ? "translate(0 6)" : shape === "drop" ? "translate(0 3)" : undefined}>
+    <svg viewBox="0 0 60 64" aria-hidden className="h-[51.2px] w-12 overflow-visible">
+      <clipPath id={clip}>
+        <rect x={-30} y={-100} width={120} height={147.6} />
+      </clipPath>
+      <g clipPath={`url(#${clip})`}>
+        <g className="sitter" data-mood={face} data-raised={raised || undefined}>
+          {raised ? (
+            <g className="sitter-sign">
+              <rect x={7} y={-42} width={46} height={40} rx={10} fill="#fff7ec" {...LINE} />
+              <svg x={17} y={-35} width={26} height={26} viewBox="0 0 24 24">
+                {sign}
+              </svg>
+            </g>
+          ) : null}
           {face === "happy" ? (
             <>
-              <path d="M20 29q3-5 6 0M34 29q3-5 6 0" fill="none" {...LINE} />
-              <path d="M23 34q7 10 14 0Z" fill={INK} {...LINE} />
-            </>
-          ) : (
-            <>
-              <g fill={INK} className="sitter-eyes">
-                <circle cx={23} cy={29} r={2.6} />
-                <circle cx={37} cy={29} r={2.6} />
+              <g className={raised ? undefined : "sitter-clap-start"} style={timing}>
+                <Arm d={low ? "M17 42Q-2 18 25 3" : "M14 36Q1 16 25 3"} color={color} />
               </g>
-              {face === "sad" ? (
+              <g className={raised ? undefined : "sitter-clap-end"} style={timing}>
+                <Arm d={low ? "M43 42Q62 18 35 3" : "M46 36Q59 16 35 3"} color={color} />
+              </g>
+            </>
+          ) : null}
+          <g className="sitter-body" style={timing}>
+            <path d={BODIES[shape]} fill={color} {...LINE} />
+            <g transform={low ? "translate(0 4)" : undefined}>
+              {face === "happy" ? (
                 <>
-                  <path d="M25 40q5-6 10 0M18 24l6-3M42 24l-6-3" fill="none" {...LINE} />
-                  <path className="sitter-tear" d="M39 34c3 4 3 6 0 6s-3-2 0-6Z" fill="#8ec9f0" style={{ animationDelay: `${delay}s` }} />
+                  <path d="M20 29q3-5 6 0M34 29q3-5 6 0" fill="none" {...LINE} />
+                  <path d="M23 34q7 10 14 0Z" fill={INK} {...LINE} />
                 </>
               ) : (
-                <path d="M26 37q4 3 8 0" fill="none" {...LINE} />
+                <>
+                  <g fill={INK} className="sitter-eyes">
+                    <circle cx={23} cy={28} r={2.6} />
+                    <circle cx={37} cy={28} r={2.6} />
+                  </g>
+                  {face === "sad" ? (
+                    <>
+                      <path d="M25 38q5-6 10 0M18 23l6-3M42 23l-6-3" fill="none" {...LINE} />
+                      <path className="sitter-tear" d="M39 33c3 4 3 6 0 6s-3-2 0-6Z" fill="#8ec9f0" style={timing} />
+                    </>
+                  ) : (
+                    <path d="M26 35q4 3 8 0" fill="none" {...LINE} />
+                  )}
+                </>
               )}
-            </>
-          )}
+            </g>
+          </g>
         </g>
-      </g>
-      <g fill="none" {...LINE}>
-        {armsUp ? (
-          <>
-            <g className={raised ? undefined : "sitter-clap-start"} style={{ animationDelay: `${delay}s` }}>
-              <path d="M11 32Q4 14 26 2" />
-              <circle cx={26} cy={2} r={3} fill={color} />
-            </g>
-            <g className={raised ? undefined : "sitter-clap-end"} style={{ animationDelay: `${delay}s` }}>
-              <path d="M49 32Q56 14 34 2" />
-              <circle cx={34} cy={2} r={3} fill={color} />
-            </g>
-          </>
-        ) : (
-          <>
-            <path d="M11 35Q4 42 8 50M49 35q7 7 3 15" />
-            <circle cx={8} cy={50} r={2.6} fill={color} />
-            <circle cx={52} cy={50} r={2.6} fill={color} />
-          </>
+        {face === "happy" ? null : (
+          // hands resting on the button
+          <g fill={color} {...LINE}>
+            <path d="M10 39Q1 38 0 48h8" />
+            <path d="M50 39q9-1 10 9h-8" />
+          </g>
         )}
       </g>
     </svg>
@@ -125,14 +140,24 @@ function logoFor(url: string): ReactNode {
   return <LinkIcon width={24} height={24} stroke={INK} />;
 }
 
-const SHAPES: Shape[] = ["triangle", "circle", "square", "drop"];
+const MAIL_COLOR = "#f599c6";
+const CREW: { shape: Shape; color: string }[] = [
+  { shape: "triangle", color: "#cdb9f5" },
+  { shape: "circle", color: "#ffd84d" },
+  { shape: "square", color: "#7dccad" },
+  { shape: "drop", color: "#ffb38a" },
+];
+const PILL =
+  "relative inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#1b1730]! font-bold text-[#1b1730]";
+/** Lines y = 47 of the drawing up with the inside of the button's outline. */
+const PERCH = "pointer-events-none absolute bottom-full -mb-[13.6px] flex";
 /** How close the pointer has to be to the email button, in px. */
 const NEAR = 110;
 /** Time to see the jump before the new tab covers it, in ms. */
 const JUMP_MS = 650;
 const SIGN_MS = 3200;
 
-/** Email and social buttons with a crew sitting on them. They clap when the
+/** Email and social buttons with a crew growing out of them. They clap when the
     pointer comes near the email, sulk when it leaves, and the one on a pressed
     social button jumps up holding its logo. */
 export function ContactButtons({ email, socials }: { email: string; socials: SocialLink[] }) {
@@ -184,42 +209,46 @@ export function ContactButtons({ email, socials }: { email: string; socials: Soc
         href={`mailto:${email}`}
         onFocus={() => setMood("happy")}
         onBlur={() => setMood("sad")}
-        className="relative inline-block"
+        className={`${PILL} px-9 py-3.5 text-base`}
+        style={{ background: MAIL_COLOR }}
       >
-        <span className="pointer-events-none absolute inset-x-6 bottom-full z-10 -mb-[11px] flex justify-between">
-          <Sitter shape="circle" mood={mood} />
-          <Sitter shape="drop" mood={mood} delay={-0.35} />
-          <Sitter shape="square" mood={mood} delay={-0.7} />
+        <span className={`${PERCH} inset-x-7 z-10 justify-between`}>
+          <Sitter shape="circle" color={MAIL_COLOR} mood={mood} />
+          <Sitter shape="drop" color={MAIL_COLOR} mood={mood} delay={-0.35} />
+          <Sitter shape="square" color={MAIL_COLOR} mood={mood} delay={-0.7} />
         </span>
-        <Button variant="solid" size="lg" tabIndex={-1} className="inline-flex items-center gap-2 font-semibold">
-          <Mail className="h-4 w-4" />
-          {email}
-        </Button>
+        <Mail className="h-4 w-4" />
+        {email}
       </a>
 
       <div className="mt-24 flex flex-wrap items-center justify-center gap-x-4 gap-y-14">
         {socials
           .filter((social) => social.url && social.url !== "#")
-          .map((social, i) => (
-            <a
-              key={social.label}
-              href={social.url}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(event) => press(event, i, social.url)}
-              className="relative rounded-full border border-white/25 px-5 py-2.5 text-sm font-medium text-white/85 transition-colors hover:border-sky hover:text-sky"
-            >
-              <span className={`pointer-events-none absolute inset-x-0 bottom-full -mb-[10px] flex justify-center ${raised === i ? "z-20" : "z-10"}`}>
-                <Sitter
-                  shape={SHAPES[i % SHAPES.length]}
-                  mood={mood}
-                  delay={-0.2 - i * 0.3}
-                  sign={raised === i ? logoFor(social.url) : undefined}
-                />
-              </span>
-              {social.label}
-            </a>
-          ))}
+          .map((social, i) => {
+            const { shape, color } = CREW[i % CREW.length];
+            return (
+              <a
+                key={social.label}
+                href={social.url}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(event) => press(event, i, social.url)}
+                className={`${PILL} min-w-24 px-5 py-2.5 text-sm`}
+                style={{ background: color }}
+              >
+                <span className={`${PERCH} inset-x-0 justify-center ${raised === i ? "z-20" : "z-10"}`}>
+                  <Sitter
+                    shape={shape}
+                    color={color}
+                    mood={mood}
+                    delay={-0.2 - i * 0.3}
+                    sign={raised === i ? logoFor(social.url) : undefined}
+                  />
+                </span>
+                {social.label}
+              </a>
+            );
+          })}
       </div>
     </div>
   );
