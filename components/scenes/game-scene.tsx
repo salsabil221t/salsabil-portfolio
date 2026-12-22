@@ -7,10 +7,10 @@ import { createStackGame, type StackGame } from "@/lib/stack-game";
 import type { SiteContent } from "@/lib/content";
 
 const RANKS = [
-  { from: 0, ar: "أول سكتش. جربي تاني!", en: "A first sketch. Try again!" },
-  { from: 5, ar: "عينك بدأت تظبط", en: "Your eye is warming up" },
+  { from: 0, ar: "أول سكتش. المحاولة الجاية أحسن!", en: "A first sketch. Try again!" },
+  { from: 5, ar: "العين بدأت تظبط", en: "Your eye is warming up" },
   { from: 12, ar: "محاذاة محترفين", en: "Properly aligned work" },
-  { from: 22, ar: "عين مصممة بجد", en: "A true designer's eye" },
+  { from: 22, ar: "عين خبيرة بجد", en: "A true designer's eye" },
   { from: 35, ar: "بالمللي! مفيش بعد كده", en: "Pixel-perfect. Nothing left to fix" },
 ];
 
@@ -78,7 +78,7 @@ export function GameScene({ content }: { content: SiteContent }) {
         type="button"
         tabIndex={phase === "playing" ? 0 : -1}
         aria-hidden={phase !== "playing"}
-        aria-label={lang === "ar" ? "نزّلي القطعة" : "Drop the block"}
+        aria-label={lang === "ar" ? "تنزيل القطعة" : "Drop the block"}
         onPointerDown={(event) => {
           if (event.button === 0) gameRef.current?.drop();
         }}
@@ -101,7 +101,7 @@ export function GameScene({ content }: { content: SiteContent }) {
                 ? `${lang === "ar" ? "بالمللي!" : "Perfect!"}${streak > 1 ? ` ×${streak}` : ""}`
                 : score === 0
                   ? lang === "ar"
-                    ? "اضغطي في أي مكان"
+                    ? "الضغط في أي مكان"
                     : "Press anywhere"
                   : null}
             </p>
@@ -117,7 +117,7 @@ export function GameScene({ content }: { content: SiteContent }) {
             <p className="max-w-md text-lg">{t(content.game.subheading)}</p>
             <button type="button" onClick={play} className={`mt-7 ${pill}`}>
               <Play className="h-4 w-4 fill-current" />
-              {lang === "ar" ? "ابدئي اللعب" : "Play"}
+              {lang === "ar" ? "بدء اللعب" : "Play"}
             </button>
           </>
         ) : null}
@@ -131,13 +131,13 @@ export function GameScene({ content }: { content: SiteContent }) {
             <p className="mt-1 text-base">
               {result.isRecord
                 ? lang === "ar"
-                  ? "رقم قياسي جديد ليكي"
+                  ? "رقم قياسي جديد"
                   : "That's a new personal best"
-                : `${lang === "ar" ? "أحسن نتيجة ليكي" : "Your best"}: ${result.best}`}
+                : `${lang === "ar" ? "أحسن نتيجة" : "Your best"}: ${result.best}`}
             </p>
             <button type="button" onClick={play} className={`mt-5 ${pill}`}>
               <RotateCcw className="h-4 w-4" />
-              {lang === "ar" ? "العبي تاني" : "Play again"}
+              {lang === "ar" ? "لعبة جديدة" : "Play again"}
             </button>
           </div>
         ) : null}

@@ -27,7 +27,7 @@ export function LoginForm() {
         setError("كلمة المرور غير صحيحة · Wrong password");
       }
     } catch {
-      setError("حدث خطأ، حاولي مرة أخرى · Something went wrong");
+      setError("حدث خطأ، يرجى المحاولة مرة أخرى · Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -45,7 +45,7 @@ export function LoginForm() {
           </span>
           <h1 className="text-2xl font-extrabold">لوحة التحكم</h1>
           <p className="text-sm text-white/70">
-            أدخلي كلمة المرور للوصول إلى لوحة التحكم
+            كلمة المرور مطلوبة للوصول إلى لوحة التحكم
           </p>
         </div>
 

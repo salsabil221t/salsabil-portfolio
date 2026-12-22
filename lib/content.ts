@@ -189,8 +189,8 @@ export const defaultContent: SiteContent = {
       ar: "أحوّل الأفكار إلى تجارب رقمية جميلة",
       en: "I turn ideas into beautiful digital experiences",
     },
-    ctaPrimary: { ar: "شاهدي أعمالي", en: "View my work" },
-    ctaSecondary: { ar: "تواصلي معي", en: "Get in touch" },
+    ctaPrimary: { ar: "استكشاف أعمالي", en: "View my work" },
+    ctaSecondary: { ar: "للتواصل معي", en: "Get in touch" },
     gallery: {
       images: [
         {
@@ -225,7 +225,7 @@ export const defaultContent: SiteContent = {
   },
   trail: {
     sentence: {
-      ar: "وراء كل *فكرة* حكاية، حرّكي الماوس واكتشفيها",
+      ar: "وراء كل *فكرة* حكاية، بتظهر مع حركة الماوس",
       en: "Every *idea* has a story, move your cursor to find it",
     },
     images: [
@@ -256,7 +256,7 @@ export const defaultContent: SiteContent = {
   compare: {
     heading: { ar: "قبل وبعد", en: "Before & after" },
     subheading: {
-      ar: "اسحبي الوجه وشاهدي كيف تتحول صفحة العميل",
+      ar: "مع سحب الوجه، صفحة العميل بتتحول من قبل لبعد",
       en: "Drag the face and watch a client's page come to life",
     },
     before: { ar: "قبل", en: "Before" },
@@ -265,7 +265,7 @@ export const defaultContent: SiteContent = {
   projects: {
     heading: { ar: "أعمالي", en: "My work" },
     subheading: {
-      ar: "اسحبي القطع واستكشفي المشاريع — اضغطي على أي عمل لعرضه",
+      ar: "القطع بتتسحب بحرية، وأي عمل بيتفتح بضغطة",
       en: "Drag the tiles and explore — click any project to view it",
     },
     items: [
@@ -634,7 +634,7 @@ export const defaultContent: SiteContent = {
   sites: {
     heading: { ar: "واجهات مواقع", en: "Websites" },
     subheading: {
-      ar: "واجهات صممتها، ملفوفة على بكرات. اختاري أي واحدة وهتتفرد قدامك",
+      ar: "واجهات صممتها، ملفوفة على بكرات. وكل واحدة بتتفرد بلمسة",
       en: "Interfaces I designed, wound on rollers. Pick one and it unrolls",
     },
     items: [
@@ -658,7 +658,7 @@ export const defaultContent: SiteContent = {
   reels: {
     heading: { ar: "ريلز", en: "Reels" },
     subheading: {
-      ar: "اضغطي على أي ريل لتشغيله بالصوت",
+      ar: "كل ريل بيشتغل بالصوت بضغطة",
       en: "Press any reel to play it with sound",
     },
     items: [
@@ -690,7 +690,7 @@ export const defaultContent: SiteContent = {
     ],
   },
   contact: {
-    heading: { ar: "تواصلي معي", en: "Get in touch" },
+    heading: { ar: "للتواصل معي", en: "Get in touch" },
     subheading: {
       ar: "عندك فكرة أو مشروع؟ يسعدني أسمع منك.",
       en: "Have an idea or a project? I'd love to hear from you.",
@@ -704,9 +704,9 @@ export const defaultContent: SiteContent = {
   },
   game: {
     enabled: true,
-    heading: { ar: "رصّيها بالمللي", en: "Stack it pixel-perfect" },
+    heading: { ar: "رصّة بالمللي", en: "Stack it pixel-perfect" },
     subheading: {
-      ar: "اضغطي في اللحظة الصح عشان القطعة تنزل متظبطة على اللي تحتها",
+      ar: "ضغطة في اللحظة الصح تنزّل القطعة متظبطة على اللي تحتها",
       en: "Press at the right moment so each block lands in line with the one below",
     },
   },
