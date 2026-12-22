@@ -186,10 +186,10 @@ export const defaultContent: SiteContent = {
     greeting: { ar: "أهلًا، أنا", en: "Hi, I'm" },
     name: { ar: "سلسبيل", en: "Salsabil" },
     tagline: {
-      ar: "أحوّل الأفكار إلى تجارب رقمية جميلة",
-      en: "I turn ideas into beautiful digital experiences",
+      ar: "أصمّم واجهات وهويات وحملات توصل الفكرة بوضوح وتبقى في الذاكرة",
+      en: "I design interfaces, brands and campaigns that make ideas clear and hard to forget",
     },
-    ctaPrimary: { ar: "استكشاف أعمالي", en: "View my work" },
+    ctaPrimary: { ar: "مشاهدة أعمالي", en: "View my work" },
     ctaSecondary: { ar: "للتواصل معي", en: "Get in touch" },
     gallery: {
       images: [
@@ -225,8 +225,8 @@ export const defaultContent: SiteContent = {
   },
   trail: {
     sentence: {
-      ar: "وراء كل *فكرة* حكاية، بتظهر مع حركة الماوس",
-      en: "Every *idea* has a story, move your cursor to find it",
+      ar: "وراء كل *تصميم* فكرة تستحق أن تُرى",
+      en: "Behind every *design* is an idea worth seeing",
     },
     images: [
       "clock",
@@ -256,8 +256,8 @@ export const defaultContent: SiteContent = {
   compare: {
     heading: { ar: "قبل وبعد", en: "Before & after" },
     subheading: {
-      ar: "مع سحب الوجه، صفحة العميل بتتحول من قبل لبعد",
-      en: "Drag the face and watch a client's page come to life",
+      ar: "الصفحة نفسها بتصميم أفضل، والفرق يظهر بالسحب",
+      en: "The same page, better designed. Drag to see the difference",
     },
     before: { ar: "قبل", en: "Before" },
     after: { ar: "بعد", en: "After" },
@@ -265,14 +265,14 @@ export const defaultContent: SiteContent = {
   projects: {
     heading: { ar: "أعمالي", en: "My work" },
     subheading: {
-      ar: "القطع بتتسحب بحرية، وأي عمل بيتفتح بضغطة",
-      en: "Drag the tiles and explore — click any project to view it",
+      ar: "مختارات من الحملات والمنشورات والإنفوجرافيك. ضغطة على أي عمل تعرضه كاملًا",
+      en: "A selection of campaigns, posts and infographics. Click any piece to see it in full",
     },
     items: [
       {
         title: { ar: "إتقان — تعرف تلعب شطرنج؟", en: "Etqan — Can you play chess?" },
         description: {
-          ar: "قطعة شطرنج خضرا من منظور عدسة، عن استراتيجية البراندات.",
+          ar: "قطعة شطرنج خضراء من خلال عدسة، تعبّر عن استراتيجية العلامات التجارية.",
           en: "A green chess piece through a lens, about brand strategy.",
         },
         tags: ["Social Media", "Etqan"],
@@ -284,7 +284,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "إتقان في الثمانينات", en: "Etqan in the eighties" },
         description: {
-          ar: "مشهد ريترو يتخيل الوكالة زمان.",
+          ar: "مشهد ريترو يتخيّل الوكالة قبل عقود.",
           en: "A retro scene imagining the agency decades ago.",
         },
         tags: ["Social Media", "Etqan"],
@@ -296,8 +296,8 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "إتقان — وش يخلي فكرة تعلق؟", en: "Etqan — What makes an idea stick?" },
         description: {
-          ar: "عنوان ثلاثي الأبعاد عالق في خيوط عنكبوت.",
-          en: "3D lettering caught in a spider web.",
+          ar: "عنوان ثلاثي الأبعاد عالق في خيوط عنكبوت، تمامًا كالفكرة التي لا تُنسى.",
+          en: "3D lettering caught in a spider web, like an idea you can't shake off.",
         },
         tags: ["Social Media", "Etqan"],
         link: "#",
@@ -308,8 +308,8 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "إتقان — قالوا لا", en: "Etqan — They said no" },
         description: {
-          ar: "أفكار لسه ما اتكشفتش، متغطية بقماش أخضر.",
-          en: "Ideas not yet revealed, under a green cloth.",
+          ar: "أفكار لم يُكشف عنها بعد، تحت غطاء أخضر.",
+          en: "Ideas yet to be revealed, under a green cloth.",
         },
         tags: ["Social Media", "Etqan"],
         link: "#",
@@ -320,7 +320,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "نورق — متجرك أول لقاء", en: "Nawraq — Your store is the first meeting" },
         description: {
-          ar: "متجر إلكتروني كأنه واجهة محل وقت الغروب.",
+          ar: "المتجر الإلكتروني في صورة واجهة محل وقت الغروب.",
           en: "An online store shown as a shopfront at dusk.",
         },
         tags: ["Social Media", "Nawraq"],
@@ -332,7 +332,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "نورق — لذة القهوة", en: "Nawraq — The joy of coffee" },
         description: {
-          ar: "كوب ومفكرة بدرجات الأزرق الغامق.",
+          ar: "كوب قهوة ومفكرة بدرجات الأزرق الداكن.",
           en: "A mug and a planner in deep blue.",
         },
         tags: ["Social Media", "Nawraq"],
@@ -344,7 +344,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "نورق — بعد 10 سنين", en: "Nawraq — Ten years from now" },
         description: {
-          ar: "فكرة صغيرة تشوف مستقبلها في المراية.",
+          ar: "فكرة صغيرة ترى مستقبلها في المرآة.",
           en: "A small idea seeing its future in a mirror.",
         },
         tags: ["Social Media", "Nawraq"],
@@ -368,8 +368,8 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "نورق — ضايعة", en: "Nawraq — Lost" },
         description: {
-          ar: "ممر حلزوني أبيض مليان مهام، والحل مفكرة.",
-          en: "A white spiral of tasks, with a planner as the answer.",
+          ar: "ممر حلزوني مزدحم بالمهام، والمفكرة هي المخرج.",
+          en: "A spiral crowded with tasks, and a planner as the way out.",
         },
         tags: ["Social Media", "Nawraq"],
         link: "#",
@@ -380,8 +380,8 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "نورق — مشروعك للحين فكرة؟", en: "Nawraq — Is your project still an idea?" },
         description: {
-          ar: "متجر صغير منوّر جوه صندوق زجاج.",
-          en: "A tiny glowing shop locked in a glass box.",
+          ar: "متجر صغير مضيء داخل صندوق زجاجي.",
+          en: "A tiny glowing shop inside a glass box.",
         },
         tags: ["Social Media", "Nawraq"],
         link: "#",
@@ -392,7 +392,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "نورق — العودة للمدارس", en: "Nawraq — Back to school" },
         description: {
-          ar: "إعلان مفكرة بأسلوب خبر عاجل في جريدة.",
+          ar: "إعلان مفكرة بأسلوب خبر عاجل في صحيفة.",
           en: "A planner ad styled as breaking news.",
         },
         tags: ["Social Media", "Nawraq"],
@@ -404,7 +404,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "نورق — ما لقيت اللي يناسبني", en: "Nawraq — Nothing suits me" },
         description: {
-          ar: "باب منوّر وسط أوراق ملاحظات متطايرة.",
+          ar: "باب مضيء وسط أوراق ملاحظات متطايرة.",
           en: "A glowing doorway among flying notes.",
         },
         tags: ["Social Media", "Nawraq"],
@@ -440,8 +440,8 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "نيار — انتعاش الصيف", en: "Naiar — Summer freshness" },
         description: {
-          ar: "إعلان عطر صيفي مع البرتقال والمية.",
-          en: "Summer perfume ad with orange and water.",
+          ar: "إعلان عطر صيفي بانتعاش البرتقال والماء.",
+          en: "A summer perfume ad, fresh with orange and water.",
         },
         tags: ["Social Media", "Perfume"],
         link: "#",
@@ -488,7 +488,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "تطور صحائف الدعوى", en: "How lawsuit filings evolved" },
         description: {
-          ar: "إنفوجراف قبل وبعد لصحائف الدعوى.",
+          ar: "إنفوجرافيك يقارن صحائف الدعوى قبل التطوير وبعده.",
           en: "Before-and-after infographic on lawsuit filings.",
         },
         tags: ["Infographic"],
@@ -536,8 +536,8 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "نيار — لو ما انبهروا كلميني", en: "Naiar — If they're not impressed, call me" },
         description: {
-          ar: "إعلان بفكرة جريئة يجمع مجموعة العطور.",
-          en: "A bold concept ad showing the perfume collection.",
+          ar: "إعلان بفكرة جريئة يجمع عطور نيار في مشهد واحد.",
+          en: "A bold concept ad bringing Naiar's perfumes into one scene.",
         },
         tags: ["Social Media", "Perfume"],
         link: "#",
@@ -548,7 +548,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "Linkin.sa بالأرقام", en: "Linkin.sa in numbers" },
         description: {
-          ar: "إنفوجراف بيعرض أرقام المنصة.",
+          ar: "إنفوجرافيك يعرض أبرز أرقام المنصة.",
           en: "Infographic presenting the platform's numbers.",
         },
         tags: ["Infographic"],
@@ -560,7 +560,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "قوالب هاكاثونات", en: "Hackathonat templates" },
         description: {
-          ar: "قوالب سوشيال ميديا بأشكال هندسية وألوان قوية.",
+          ar: "قوالب سوشيال ميديا بأشكال هندسية وألوان جريئة.",
           en: "Social media templates with geometric shapes and strong colours.",
         },
         tags: ["Templates", "Social Media"],
@@ -572,7 +572,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "التقاضي الإلكتروني", en: "Electronic litigation" },
         description: {
-          ar: "إنفوجراف بيلخص خدمة التقاضي الإلكتروني بالأرقام.",
+          ar: "إنفوجرافيك يلخّص خدمة التقاضي الإلكتروني بالأرقام.",
           en: "Infographic summing up the e-litigation service in numbers.",
         },
         tags: ["Infographic"],
@@ -608,7 +608,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "الغازات الصناعية", en: "Industrial gases" },
         description: {
-          ar: "إنفوجراف بيبسّط دور كل غاز صناعي.",
+          ar: "إنفوجرافيك يبسّط استخدام كل غاز صناعي.",
           en: "Infographic explaining what each industrial gas does.",
         },
         tags: ["Infographic"],
@@ -620,7 +620,7 @@ export const defaultContent: SiteContent = {
       {
         title: { ar: "مركز المصالحة", en: "Mediation centre" },
         description: {
-          ar: "إنفوجراف بيعرّف بمركز المصالحة وأرقامه.",
+          ar: "إنفوجرافيك يعرّف بمركز المصالحة وأبرز أرقامه.",
           en: "Infographic introducing the mediation centre and its numbers.",
         },
         tags: ["Infographic"],
@@ -634,8 +634,8 @@ export const defaultContent: SiteContent = {
   sites: {
     heading: { ar: "واجهات مواقع", en: "Websites" },
     subheading: {
-      ar: "واجهات صممتها، ملفوفة على بكرات. وكل واحدة بتتفرد بضغطة وبتتقلّب بالسحب",
-      en: "Interfaces I designed, wound on rollers. Click one to unroll it, drag to move through the page",
+      ar: "واجهات صمّمتها لمشاريع مختلفة. ضغطة تفرد الصفحة، والسحب يتنقّل داخلها",
+      en: "Interfaces I designed for different projects. Click to unroll a page, drag to move through it",
     },
     items: [
       {
@@ -658,8 +658,8 @@ export const defaultContent: SiteContent = {
   reels: {
     heading: { ar: "ريلز", en: "Reels" },
     subheading: {
-      ar: "كل ريل بيشتغل بالصوت بضغطة",
-      en: "Press any reel to play it with sound",
+      ar: "قصص قصيرة متحركة، تعمل بالصوت بضغطة واحدة",
+      en: "Short stories in motion. Press any one to play it with sound",
     },
     items: [
       {
@@ -692,8 +692,8 @@ export const defaultContent: SiteContent = {
   contact: {
     heading: { ar: "للتواصل معي", en: "Get in touch" },
     subheading: {
-      ar: "عندك فكرة أو مشروع؟ يسعدني أسمع منك.",
-      en: "Have an idea or a project? I'd love to hear from you.",
+      ar: "فكرة جديدة أو مشروع يحتاج إلى تصميم؟ رسالة واحدة تكفي لنبدأ.",
+      en: "A new idea, or a project that needs design? One message is enough to start.",
     },
     email: "salsabilomran910@gmail.com",
     socials: [
@@ -704,10 +704,10 @@ export const defaultContent: SiteContent = {
   },
   game: {
     enabled: true,
-    heading: { ar: "رصّة بالمللي", en: "Stack it pixel-perfect" },
+    heading: { ar: "محاذاة بالمللي", en: "Stack it pixel-perfect" },
     subheading: {
-      ar: "ضغطة في اللحظة الصح تنزّل القطعة متظبطة على اللي تحتها",
-      en: "Press at the right moment so each block lands in line with the one below",
+      ar: "استراحة قصيرة: ضغطة في اللحظة المناسبة تضع كل قطعة فوق الأخرى بدقة",
+      en: "A short break: press at the right moment to line each block up with the one below",
     },
   },
   footer: {

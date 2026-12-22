@@ -7,11 +7,11 @@ import { createStackGame, type StackGame } from "@/lib/stack-game";
 import type { SiteContent } from "@/lib/content";
 
 const RANKS = [
-  { from: 0, ar: "أول سكتش. المحاولة الجاية أحسن!", en: "A first sketch. Try again!" },
-  { from: 5, ar: "العين بدأت تظبط", en: "Your eye is warming up" },
-  { from: 12, ar: "محاذاة محترفين", en: "Properly aligned work" },
-  { from: 22, ar: "عين خبيرة بجد", en: "A true designer's eye" },
-  { from: 35, ar: "بالمللي! مفيش بعد كده", en: "Pixel-perfect. Nothing left to fix" },
+  { from: 0, ar: "مسودة أولى. المحاولة القادمة أفضل!", en: "A first sketch. Try again!" },
+  { from: 5, ar: "العين بدأت تلتقط التفاصيل", en: "Your eye is warming up" },
+  { from: 12, ar: "محاذاة احترافية", en: "Properly aligned work" },
+  { from: 22, ar: "عين خبيرة بالتفاصيل", en: "A true designer's eye" },
+  { from: 35, ar: "دقة بالمللي! لا شيء يحتاج إلى تعديل", en: "Pixel-perfect. Nothing left to fix" },
 ];
 
 const pill =
@@ -101,7 +101,7 @@ export function GameScene({ content }: { content: SiteContent }) {
                 ? `${lang === "ar" ? "بالمللي!" : "Perfect!"}${streak > 1 ? ` ×${streak}` : ""}`
                 : score === 0
                   ? lang === "ar"
-                    ? "الضغط في أي مكان"
+                    ? "ضغطة في أي مكان"
                     : "Press anywhere"
                   : null}
             </p>
@@ -133,7 +133,7 @@ export function GameScene({ content }: { content: SiteContent }) {
                 ? lang === "ar"
                   ? "رقم قياسي جديد"
                   : "That's a new personal best"
-                : `${lang === "ar" ? "أحسن نتيجة" : "Your best"}: ${result.best}`}
+                : `${lang === "ar" ? "أفضل نتيجة" : "Your best"}: ${result.best}`}
             </p>
             <button type="button" onClick={play} className={`mt-5 ${pill}`}>
               <RotateCcw className="h-4 w-4" />

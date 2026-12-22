@@ -24,7 +24,7 @@ const geistSans = Geist({
 
 export const metadata: Metadata = {
   title: "سلسبيل · Salsabil",
-  description: "Personal portfolio — بورتفوليو شخصي",
+  description: "أعمال سلسبيل في تصميم الواجهات والهوية البصرية والحملات الإعلانية · Interface, brand and campaign design by Salsabil",
 };
 
 export default function RootLayout({
